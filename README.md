@@ -4,7 +4,6 @@ Yazılım teslimatı üzerine bir üniversite sunumu (yazılım / bilgisayar / e
 Konuşmacı: Değer Canıbek · Teslimat Lideri, Turkish Technology.
 
 - **Sunum:** [`index.html`](index.html) — tek dosya, bağımlılıksız HTML, internetsiz çalışır.
-- **Cheatsheet:** [`cheatsheet.html`](cheatsheet.html) — A4 tek sayfa, yazdırılabilir.
 
 ## Kısayollar
 
@@ -24,7 +23,6 @@ Konuşmacı: Değer Canıbek · Teslimat Lideri, Turkish Technology.
 ## Meme görselleri
 
 `memes/<ad>.png|jpg|webp|gif` koyduğunuzda sunum otomatik gösterir, yoksa stilize bir kart çıkar.
-Dosya adları, kaynaklar ve telif notları: [`memes/README.md`](memes/README.md).
 
 ## Kaynaklar
 
