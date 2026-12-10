@@ -1,0 +1,1130 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="data:,">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Canlıya Giden Yol</title>
+<meta name="description" content="Yazılım teslimatı üzerine bir üniversite sunumu: sola kaydırılmış kalite kapıları, teslimat modelleri, DORA, kod dışı çıktılar ve AI.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&family=JetBrains+Mono:wght@500;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,500;1,8..60,400&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#ECEDEF; --paper:#FFFFFF; --paper-2:#F6F7F9; --card:#FFFFFF; --ink:#0B0D12; --muted:#5F6672; --line:#E6E8EC;
+  --accent:#5B5BD6; --accent-d:#4343B8; --accent-l:#ECECFD; --accent-2:#8E4EC6; --hilite:#FFE58A; --hl:rgba(255,229,138,.85);
+  --red:#D93A3A; --green:#1F8A5B; --blue:#2F6FDB;
+  --grad:linear-gradient(90deg,#5B5BD6,#8E4EC6 60%,#E5484D); --rail:#E6E8EC; --chip:#0B0D12; --chip-ink:#fff;
+  --kicker-bg:transparent; --kicker-ink:#4343B8; --story-bg:#F7F7FF;
+  --radius:14px; --shadow:0 1px 2px rgba(16,24,40,.05),0 8px 24px rgba(16,24,40,.06);
+  --font:Inter,"Segoe UI",system-ui,-apple-system,Roboto,Helvetica,Arial,sans-serif; --head:var(--font);
+  --mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:var(--font);-webkit-font-smoothing:antialiased}
+a{color:var(--blue)}
+/* ---------- stage ---------- */
+.viewport{position:fixed;inset:0;overflow:hidden}
+.deck{position:absolute;left:50%;top:50%;width:1280px;height:720px;transform:translate(-50%,-50%) scale(var(--s,1));transform-origin:center center;background:var(--paper);box-shadow:0 10px 40px rgba(0,0,0,.18);overflow:hidden}
+.slide{position:absolute;inset:0;padding:64px 72px 70px;display:none;flex-direction:column;gap:18px;overflow:hidden}
+.slide.active{display:flex}
+.slide > aside.notes{display:none}
+/* progress */
+.prog{position:absolute;left:0;right:0;bottom:0;height:34px;z-index:6;pointer-events:none}
+.prog .rail{position:absolute;left:0;right:0;bottom:0;height:5px;background:var(--rail)}
+.prog .fill{position:absolute;left:0;bottom:0;height:5px;width:0;background:var(--grad);transition:width .7s cubic-bezier(.22,1,.36,1);overflow:hidden}
+.prog .fill::after{content:"";position:absolute;top:0;bottom:0;width:120px;left:-120px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.75),transparent)}
+.prog.go .fill::after{animation:glint .9s ease-out}
+@keyframes glint{to{left:100%}}
+.prog .tick{position:absolute;bottom:0;width:2px;height:5px;background:var(--paper);opacity:.9}
+.prog .chip{position:absolute;bottom:11px;transform:translateX(-50%);transition:left .7s cubic-bezier(.22,1,.36,1);font:700 12px/1 var(--mono);color:var(--chip-ink);background:var(--chip);padding:5px 9px;border-radius:999px;white-space:nowrap;box-shadow:0 2px 8px rgba(0,0,0,.12)}
+.prog .chip::after{content:"";position:absolute;left:50%;bottom:-4px;margin-left:-4px;border:4px solid transparent;border-bottom:0;border-top-color:var(--chip)}
+.prog .chip i{font-style:normal;opacity:.6;font-weight:600}
+.prog.bump .chip{animation:bump .45s ease}
+@keyframes bump{40%{transform:translateX(-50%) translateY(-3px) scale(1.08)}}
+.deck.cover-mode .prog .chip{opacity:0}
+.prog .chip{pointer-events:auto;cursor:grab;touch-action:none;user-select:none}
+.deck.cover-mode .prog .chip{pointer-events:none}
+/* chip: arka plan tonlarında, noktalı doku */
+.prog .chip{--chip-tip:#7552CE;color:#fff;background:radial-gradient(rgba(255,255,255,.26) .9px,transparent 1.3px) 0 0/5px 5px,radial-gradient(120% 140% at 85% 0%,rgba(229,72,77,.35),transparent 55%),linear-gradient(120deg,#4F4FD0 0%,#6B4FD3 45%,#8E4EC6 100%);box-shadow:0 4px 14px rgba(91,91,214,.38),inset 0 1px 0 rgba(255,255,255,.28);padding:6px 11px;letter-spacing:.02em}
+.prog .chip::after{border-top-color:var(--chip-tip)}
+.prog .chip i{opacity:.72}
+.deck.on-dark .prog .chip{--chip-tip:#D3C8FF;color:#2B2170;background:radial-gradient(rgba(91,91,214,.2) .9px,transparent 1.3px) 0 0/5px 5px,radial-gradient(120% 140% at 85% 0%,rgba(255,255,255,.7),transparent 60%),linear-gradient(120deg,#E3DDFF 0%,#D3C8FF 55%,#E6D2FA 100%);box-shadow:0 4px 18px rgba(165,145,255,.45),inset 0 1px 0 rgba(255,255,255,.6)}
+.deck.on-dark .prog .chip i{opacity:.6}
+.prog.drag .chip{cursor:grabbing;transition:none}
+.prog.drag .fill{transition:none}
+/* ===================================================================
+   v4 TASARIM STANDARDI
+   Yazı ölçeği (yalnız bunlar): 38 başlık · 22 vurgu · 18 metin · 14 etiket
+   (+ 56 yalnız büyük sayılar ve kapak). Boşluklar: 8/14/24/32/48.
+   Her içerik slaytı: .hd (kicker + h2 [+ intro]) → .body → .foot (opsiyonel)
+   =================================================================== */
+:root{--fs-xl:56px;--fs-h:38px;--fs-l:22px;--fs-m:18px;--fs-s:14px;--veil:.9}
+h1,h2,h3,p{margin:0}
+h1,h2,h3{font-family:var(--head)}
+p,li{font-size:var(--fs-m);line-height:1.45}
+.muted{color:var(--muted)}
+.red{color:var(--red)} .green{color:var(--green)} .accent{color:var(--accent-d)}
+.hl{background:linear-gradient(transparent 58%,var(--hl) 58%);padding:0 2px}
+.ic{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+
+/* ---------- arka plan ---------- */
+.slide{padding:52px 72px 62px;gap:0;color:var(--ink);
+  background-color:var(--paper);
+  background-image:linear-gradient(rgba(255,255,255,var(--veil)),rgba(255,255,255,var(--veil))),var(--bg,none);
+  background-size:cover,auto 122%;background-position:center,center bottom;background-repeat:no-repeat}
+.slide.soft{--veil:.84}
+.slide.dark{--ink:#fff;--muted:rgba(255,255,255,.74);--line:rgba(255,255,255,.22);--accent-d:#C3BEFF;--accent-l:rgba(255,255,255,.14);--red:#FF8A8A;--green:#6EDDA9;--paper-2:rgba(255,255,255,.08);color:#fff;
+  background-image:linear-gradient(90deg,rgba(9,6,32,.82) 0%,rgba(9,6,32,.55) 55%,rgba(9,6,32,.2) 100%),var(--bg,none)}
+.slide.cover{background-size:cover,cover;background-position:center,center}
+
+/* ---------- iskelet ---------- */
+.hd{display:flex;flex-direction:column;flex:none;margin-bottom:32px;position:relative}
+.kicker{display:flex;align-items:center;gap:10px;height:16px;color:var(--accent-d);font-size:var(--fs-s);font-weight:800;letter-spacing:.1em;text-transform:uppercase;white-space:nowrap}
+.kicker::before{content:"";width:28px;height:3px;border-radius:3px;background:var(--grad);flex:none}
+.hd h2{font-size:var(--fs-h);line-height:1.15;letter-spacing:-.015em;font-weight:800;margin-top:14px;max-width:1080px}
+.hd .intro{font-size:var(--fs-m);line-height:1.45;color:var(--muted);margin-top:12px;max-width:1060px}
+.hd .logo{position:absolute;right:0;top:-6px;height:28px;width:auto}
+.body{flex:1;min-height:0;display:flex;flex-direction:column;gap:24px}
+.body.mid{justify-content:center}
+.foot{flex:none;margin-top:24px;display:flex;gap:14px;align-items:center}
+.foot p{font-size:var(--fs-m)}
+.tb{flex:none;width:34px;height:34px;border-radius:50%;background:#E3F4EC;color:var(--green);display:grid;place-items:center;font-size:18px}
+.dark .tb{background:rgba(110,221,169,.16)}
+.foot .tag{font-weight:800;color:var(--green);margin-right:4px}
+.tools{font-size:var(--fs-s);line-height:1.5;color:var(--muted)} .tools b{color:var(--ink);font-weight:700}
+.cite{display:block;font-size:var(--fs-s);color:var(--muted);margin-top:8px}
+.lab{display:block;font-size:var(--fs-s);font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--accent-d);margin-bottom:16px}
+.lab.red{color:var(--red)} .lab.green{color:var(--green)}
+.lead{font-size:var(--fs-l);line-height:1.4;font-weight:600}
+.take{display:flex;gap:14px;align-items:flex-start}
+.take p{font-size:var(--fs-m)}
+.take .tb{margin-top:-4px}
+
+/* ---------- düzen ---------- */
+.cols{display:grid;grid-template-columns:1fr 1fr;flex:1;min-height:0}
+.cols>*{min-width:0;display:flex;flex-direction:column}
+.cols>*:first-child{padding-right:48px}
+.cols>*+*{padding-left:48px;border-left:1.5px solid var(--line)}
+.split{display:flex;gap:48px;flex:1;min-height:0}
+.split>*{min-width:0}
+.stack{display:flex;flex-direction:column;gap:24px}
+
+/* ---------- liste (ikon + başlık + açıklama) ---------- */
+.ilist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:20px}
+.ilist li{display:flex;gap:16px;align-items:flex-start}
+.ib{flex:none;width:36px;height:36px;border-radius:10px;background:var(--accent-l);color:var(--accent-d);display:grid;place-items:center;font-size:18px;font-weight:800}
+.ib.g{background:#E3F4EC;color:var(--green)}
+.ib.n{font-size:var(--fs-s)}
+.ilist li>p{padding-top:5px}
+.ilist p b{display:block;font-weight:700}
+.ilist p span{display:block;color:var(--muted)}
+.ilist.tight{gap:16px}
+
+/* ---------- kutu (tek stil) ---------- */
+.box{border:1.5px solid var(--line);border-left:4px solid var(--accent);border-radius:14px;padding:20px 28px;background:var(--paper)}
+.box.warn{border-left-color:var(--red)}
+.dark .box{background:rgba(12,8,44,.5);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+
+/* ---------- sayılar ---------- */
+.kpi{display:flex}
+.kpi>div{flex:1;padding:0 28px;border-left:1.5px solid var(--line)}
+.kpi>div:first-child{padding-left:0;border-left:0}
+.kpi b{display:block;font-size:var(--fs-h);font-weight:800;letter-spacing:-.02em;line-height:1}
+.kpi span{display:block;font-size:var(--fs-m);color:var(--muted);margin-top:10px;line-height:1.4}
+.kpi small{display:block;font-size:var(--fs-s);color:var(--muted);margin-top:8px}
+
+/* ---------- soru (Sizce kaç?) ---------- */
+.ans{display:flex;align-items:center;gap:32px}
+.ans .big{flex:none;width:var(--bw,220px);font-size:var(--fs-xl);font-weight:900;letter-spacing:-.03em;line-height:1;color:var(--accent-d);white-space:nowrap}
+.ans.warn .big{color:var(--red)}
+.ans>div{flex:1;min-width:0}
+.facts{display:grid;grid-template-columns:1fr 1fr;gap:48px}
+.gh{display:inline-block;width:.82em;height:.82em;vertical-align:-.06em;fill:currentColor}
+
+/* ---------- adım adım açılma ---------- */
+.step{opacity:0;transform:translateY(10px) scale(.98);transition:opacity .35s ease,transform .35s ease;pointer-events:none}
+.step.shown{opacity:1;transform:none;pointer-events:auto}
+
+/* ---------- meme ---------- */
+.meme{margin:0;position:relative;display:flex;flex-direction:column;min-height:0;min-width:0}
+.meme img{display:none;position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:center}
+.meme.has-img img{display:block}
+.meme.has-img .mcard{display:none}
+.meme .mcard{flex:1;border-radius:14px;display:flex;flex-direction:column;justify-content:center;gap:8px;padding:18px 20px;background:var(--paper-2)}
+.meme .mcard .mt{font-size:12px;font-weight:800;letter-spacing:.12em;color:var(--accent-d);text-transform:uppercase}
+.meme .mcard .mh{font-size:20px;font-weight:800}
+.meme .mcard .mc{font-size:18px;line-height:1.35;font-style:italic}
+.meme .mcard .ms{font-size:12px;color:var(--muted);word-break:break-all}
+
+/* ---------- kapak ---------- */
+.cover{padding:64px 72px 70px}
+.cover-in{display:flex;flex-direction:column;gap:20px;margin-top:56px;position:relative;z-index:1}
+.cover .kicker{color:#C3BEFF}
+.cover-t{font-size:104px;line-height:.95;letter-spacing:-.045em;font-weight:800;white-space:nowrap;color:#fff}
+.cover-s{font-size:42px;line-height:1.1;font-weight:800;background:linear-gradient(90deg,#B9B4FF,#E3A6FF 60%,#FF8F96);-webkit-background-clip:text;background-clip:text;color:transparent;align-self:flex-start}
+.cover .sub{font-size:22px;line-height:1.5;color:rgba(255,255,255,.8)}
+.cover .sub s{color:rgba(255,255,255,.55)}
+.cover-who{display:flex;flex-direction:column;gap:4px;font-size:22px;margin-top:14px;padding-left:16px;border-left:4px solid #8E8EF0;color:#fff}
+.cover-who span{color:rgba(255,255,255,.72);font-size:18px}
+
+/* 2 açılış */
+.q-big{font-size:var(--fs-xl);line-height:1.1;font-weight:800;letter-spacing:-.02em}
+.answer{font-size:var(--fs-l);line-height:1.45;padding-left:20px;border-left:4px solid var(--accent)}
+.answer b{color:var(--accent-d)}
+.path3{display:flex;align-items:center;gap:10px;margin-top:24px;font-size:var(--fs-m);white-space:nowrap}
+.path3 span{display:flex;align-items:center;gap:8px}
+.path3 i{width:10px;height:10px;border-radius:50%;background:var(--muted)}
+.path3 span:last-child i{background:var(--green)}
+.path3 span:last-child{font-weight:700}
+.path3 .ar{color:var(--muted)}
+
+/* 3 ben kimim */
+.role{display:flex;align-items:center;gap:14px;font-size:var(--fs-m);margin-top:12px}
+.tt-logo{height:26px;width:auto;display:block}
+.stats{display:flex}
+.stats>div{flex:none;padding:0 36px;border-left:1.5px solid var(--line)}
+.stats>div:first-child{padding-left:0;border-left:0}
+.stats b{display:block;font-size:var(--fs-h);font-weight:800;letter-spacing:-.02em;line-height:1}
+.stats span{display:block;font-size:var(--fs-m);color:var(--muted);margin-top:8px}
+.tl{list-style:none;margin:0;padding:0 0 0 34px;position:relative;display:flex;flex-direction:column;gap:30px}
+.tl::before{content:"";position:absolute;left:8px;top:10px;bottom:28px;width:2px;background:var(--line)}
+.tl li{position:relative}
+.tl li::before{content:"";position:absolute;left:-34px;top:4px;width:18px;height:18px;border-radius:50%;background:var(--paper);border:3px solid var(--accent);box-sizing:border-box}
+.tl li.now::before{background:var(--grad);border:0;box-shadow:0 0 0 6px var(--accent-l)}
+.tl b{display:block;font-size:var(--fs-m)}
+.tl span{display:block;font-size:var(--fs-s);color:var(--muted);margin-top:2px}
+.tl li.now span{color:var(--accent-d);font-weight:700}
+
+/* 4 ajanda */
+.agenda{list-style:none;margin:0;padding:0}
+.agenda li{display:grid;grid-template-columns:64px 320px 1fr;align-items:baseline;padding:13px 0;border-bottom:1px solid var(--line)}
+.agenda li:first-child{border-top:1px solid var(--line)}
+.agenda .n{font:700 var(--fs-s) var(--mono);color:var(--accent)}
+.agenda b{font-size:var(--fs-l);font-weight:700;letter-spacing:-.01em}
+.agenda li>span:last-child{font-size:var(--fs-m);color:var(--muted)}
+
+/* 5 teslimat ne demek */
+.journey{display:grid;grid-template-columns:repeat(4,1fr);gap:0 36px;position:relative}
+.journey::before{content:"";position:absolute;left:0;right:0;top:23px;height:3px;border-radius:3px;background:var(--grad);opacity:.3}
+.jcol{display:flex;flex-direction:column;gap:6px}
+.jdot{height:48px;display:flex;align-items:center}
+.jdot i{display:block;border-radius:50%;background:var(--grad);box-shadow:0 0 0 6px var(--paper)}
+.jcol .who{font-size:var(--fs-s);font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--accent-d);margin-top:10px}
+.jcol b{font-size:var(--fs-l);letter-spacing:-.01em}
+.jcol .said{font-style:italic;color:var(--muted);padding-bottom:14px;border-bottom:1.5px solid var(--line);margin-bottom:8px}
+.jcol .real{display:flex;gap:10px}
+.jcol .real .ic{color:var(--green);font-size:20px;margin-top:3px;stroke-width:2.6}
+
+/* 6 sola kaydır */
+.lane{display:grid;grid-template-columns:repeat(6,1fr);row-gap:10px;position:relative}
+.lane::before{content:"";position:absolute;left:8.33%;right:8.33%;top:23px;height:2px;background:var(--line)}
+.lane .st{display:flex;flex-direction:column;align-items:center;text-align:center;gap:2px;position:relative}
+.lane .sd{width:48px;height:48px;border-radius:50%;background:var(--paper);border:2px solid var(--line);color:var(--accent-d);display:grid;place-items:center;font-size:20px;margin-bottom:6px}
+.lane .st b{font-size:var(--fs-m)} .lane .st span{font-size:var(--fs-s);color:var(--muted)}
+.rail{grid-row:2;position:relative;height:6px;border-radius:6px;margin:22px 24px 0}
+.rail.new{grid-row:3;margin-top:24px}
+.rail span{position:absolute;left:0;bottom:10px;font-size:var(--fs-s);font-weight:800;letter-spacing:.08em;text-transform:uppercase;white-space:nowrap}
+.rail.old{background:var(--red)} .rail.old span{color:var(--red)}
+.rail.new{background:var(--green)} .rail.new span{color:var(--green)}
+
+/* 7 kapılar */
+.when{display:inline-block;margin-left:10px;font-size:var(--fs-s);font-weight:700;color:var(--accent-d);background:var(--accent-l);border-radius:999px;padding:1px 10px;vertical-align:2px;white-space:nowrap}
+.ilist.gates{gap:14px}
+.ilist.gates p b{display:inline}
+.ilist p span.when{display:inline-block;color:var(--accent-d)}
+
+/* 8 mit */
+.myth{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:40px;padding-bottom:16px}
+.myth-q{position:relative;max-width:940px}
+.myth-q .q{font-size:var(--fs-h);line-height:1.2;font-weight:800;letter-spacing:-.01em}
+.myth-q .attr{color:var(--muted);margin-top:16px}
+.stamp{display:inline-block;border:2.5px solid var(--red);color:var(--red);font-weight:900;letter-spacing:.06em;text-transform:uppercase;padding:6px 14px;border-radius:10px;font-size:var(--fs-l);line-height:1.1;text-align:center}
+.stamp-hit{position:absolute;right:-70px;top:-76px;background:rgba(12,8,44,.35)}
+.stamp-hit.step{opacity:0;transform:rotate(-12deg) scale(1.9)}
+.stamp-hit.step.shown{opacity:.95;transform:rotate(-12deg) scale(1);transition:opacity .15s ease,transform .32s cubic-bezier(.3,1.6,.5,1)}
+.myth .take{max-width:900px;text-align:left}
+
+/* 15 modeller */
+.mgrid{display:grid;grid-template-columns:150px repeat(3,1fr)}
+.mgrid>div{padding:12px 24px;border-top:1px solid var(--line);font-size:var(--fs-m);line-height:1.4}
+.mgrid>div:nth-child(4n+1){padding-left:0}
+.mgrid>.h{border-top:0;padding-top:0;padding-bottom:16px;display:flex;gap:14px;align-items:flex-start}
+.mgrid>.h b{display:block;font-size:var(--fs-l);line-height:1.2}
+.mgrid>.h span{display:block;font-size:var(--fs-s);color:var(--muted);margin-top:4px;line-height:1.35}
+.mgrid>.rl{font-size:var(--fs-s);font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--accent-d);padding-top:15px}
+
+/* 16 yelpaze */
+.spec-ends{display:flex;justify-content:space-between;font-size:var(--fs-s);font-weight:800;letter-spacing:.1em;text-transform:uppercase}
+.spec-bar{position:relative;height:10px;border-radius:10px;background:linear-gradient(90deg,var(--red),var(--hilite),var(--green));margin:10px 0 18px}
+.spec-bar i{position:absolute;top:50%;width:20px;height:20px;margin:-10px 0 0 -10px;border-radius:50%;background:var(--paper);border:3px solid var(--ink)}
+.spec-lbl{display:grid;grid-template-columns:repeat(5,1fr);text-align:center}
+.spec-lbl div{display:flex;flex-direction:column;align-items:center;gap:2px}
+.spec-lbl .ic{font-size:26px;color:var(--accent-d);margin-bottom:8px}
+.spec-lbl b{font-size:var(--fs-m)} .spec-lbl span{font-size:var(--fs-s);color:var(--muted)}
+.qs3{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.qs3>div{background:linear-gradient(150deg,rgba(236,236,253,.92),rgba(245,237,252,.92));border-radius:14px;padding:22px 26px}
+.qn{display:inline-block;font:800 var(--fs-l)/1 var(--font);background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent;margin-bottom:10px}
+
+/* ızgara öğeleri (ikon + başlık + açıklama) */
+.igrid{display:grid;gap:36px 40px}
+.igrid.c4{grid-template-columns:repeat(4,1fr)} .igrid.c5{grid-template-columns:repeat(5,1fr);gap:28px}
+.igrid>div{display:flex;flex-direction:column;gap:6px}
+.igrid .ii{width:44px;height:44px;border-radius:12px;background:var(--accent-l);color:var(--accent-d);display:grid;place-items:center;font-size:22px;margin-bottom:8px}
+.igrid b{font-size:var(--fs-m)}
+.igrid span{font-size:var(--fs-m);color:var(--muted);line-height:1.42}
+.igrid .first .ii{background:var(--paper-2);color:var(--muted)} .igrid .first b{color:var(--muted)}
+
+/* 18 olay şeridi */
+.storyline{border-top:1.5px solid var(--line);padding-top:22px;margin-top:20px}
+
+/* 20 dora */
+.dh{display:flex;align-items:center;gap:10px;font-size:var(--fs-s);font-weight:800;letter-spacing:.1em;text-transform:uppercase;margin-bottom:16px}
+.dh .ic{font-size:20px}
+.mlist{list-style:none;margin:0;padding:0}
+.mlist li{display:flex;gap:16px;align-items:flex-start;padding:16px 0;border-top:1px solid var(--line)}
+.mlist li>p{padding-top:2px}
+.mlist p b{display:block;font-size:var(--fs-l);line-height:1.25}
+.mlist p span{display:block;color:var(--muted);margin-top:2px}
+
+/* 21 hyrum */
+.hq{font-size:var(--fs-l);line-height:1.4;font-weight:600}
+
+/* 23 değer */
+.val3{display:grid;grid-template-columns:repeat(3,1fr);position:relative}
+.val3::before{content:"";position:absolute;left:0;right:33.33%;top:10px;height:3px;border-radius:3px;background:linear-gradient(90deg,var(--muted),var(--accent),var(--green));opacity:.45}
+.val3>div{display:flex;flex-direction:column;gap:6px;position:relative;padding-right:32px}
+.val3 i{width:22px;height:22px;border-radius:50%;margin-bottom:14px;box-shadow:0 0 0 7px var(--paper)}
+.val3 .n1{background:var(--muted)} .val3 .n2{background:var(--accent)} .val3 .n3{background:var(--green)}
+.val3 b{font-size:var(--fs-l)}
+.val3 span{color:var(--muted)}
+.how4{display:flex;gap:40px;flex-wrap:wrap}
+.how4>div{display:flex;align-items:center;gap:10px;font-size:var(--fs-m)}
+.how4 .ic{font-size:22px;color:var(--accent-d)}
+
+/* 24 sürüm notları */
+.bad-rn{font:500 var(--fs-m)/1.45 var(--mono)}
+.rn-v{font:700 var(--fs-s) var(--mono);margin-bottom:12px}
+.rn{display:grid;grid-template-columns:100px 1fr;gap:10px 14px;margin:0}
+.rn dt{font-size:var(--fs-s);font-weight:800;letter-spacing:.08em;text-transform:uppercase;padding-top:3px}
+.rn dd{margin:0;font-size:var(--fs-m);line-height:1.4}
+.t-new{color:var(--accent-d)} .t-fix{color:var(--green)} .t-warn{color:#B7791F} .t-doc{color:var(--muted)}
+
+/* 25-26 akış */
+.flow{display:flex;align-items:flex-start}
+.flow>div{flex:1;display:flex;flex-direction:column;align-items:center;text-align:center;gap:3px;position:relative}
+.flow>div:not(:last-child)::after{content:"";position:absolute;top:22px;left:calc(50% + 30px);right:calc(-50% + 30px);height:2px;background:var(--line)}
+.flow .ic{width:46px;height:46px;padding:12px;box-sizing:border-box;border-radius:50%;background:var(--accent-l);color:var(--accent-d);margin-bottom:6px}
+.flow b{font-size:var(--fs-m)}
+.flow span{font-size:var(--fs-s);color:var(--muted);line-height:1.3;max-width:150px}
+
+/* 27 anthropic */
+.hbar{display:grid;grid-template-columns:120px 1fr 96px;align-items:center;gap:14px}
+.hbar>span{color:var(--muted)}
+.hbar .track{height:24px;border-radius:12px;background:var(--paper-2)}
+.hbar .track i{display:block;height:100%;border-radius:12px;background:var(--grad)}
+.hbar b{font-size:var(--fs-l);font-weight:800;text-align:right}
+.mult{color:var(--muted)} .mult b{color:var(--ink);font-size:var(--fs-h);margin-right:4px}
+
+/* 30 teşekkürler */
+.thanks .cover-t{font-size:96px}
+
+
+/* v4b ayarları */
+.slide.soft{--veil:.8}
+.igrid{gap:28px 32px}
+.igrid .ii{width:46px;height:46px;border-radius:50%;font-size:20px;margin-bottom:8px}
+.igrid b{font-size:var(--fs-m)}
+.igrid span{font-size:var(--fs-s);line-height:1.4}
+.mgrid>.h .ib{width:48px;height:48px;font-size:24px;border-radius:12px}
+.body.cf>:first-child{margin-top:auto;margin-bottom:auto}
+.foot.big p{font-size:var(--fs-l)}
+.foot.big .tb{width:40px;height:40px;font-size:20px}
+.toolbox{display:inline-flex;align-items:center;gap:10px;align-self:flex-start;padding:6px 18px 6px 6px;border-radius:999px;background:var(--accent-l);border:1.5px solid rgba(91,91,214,.18);font-size:var(--fs-s);line-height:1.4;color:var(--ink)}
+.toolbox .tbi{flex:none;width:30px;height:30px;border-radius:50%;background:var(--grad);color:#fff;display:grid;place-items:center;font-size:16px}
+.toolbox b{font-weight:800;color:var(--accent-d);margin-right:2px}
+.val3 b{font-size:var(--fs-m)} .val3 i{width:18px;height:18px} .val3::before{top:8px}
+.flow.sm .ic{width:36px;height:36px;padding:9px}
+.flow.sm b{font-size:var(--fs-s)}
+.flow.sm>div:not(:last-child)::after{top:17px;left:calc(50% + 24px);right:calc(-50% + 24px)}
+.th-text{position:absolute;left:130px;top:150px;display:flex;flex-direction:column;gap:18px;z-index:1}
+.meme.th-meme{position:absolute;right:120px;bottom:96px;width:540px;height:284px}
+/* 2026-12-09c ayarları */
+/* 1 kapak: açık zemin */
+.slide.cover.light{background-image:linear-gradient(90deg,rgba(255,255,255,.9) 0%,rgba(255,255,255,.72) 45%,rgba(255,255,255,0) 80%),var(--bg,none)}
+.cover.light .cover-in{margin-top:104px}
+.cover.light .kicker{color:var(--accent-d)}
+.cover.light .cover-t{color:var(--ink)}
+.cover.light .cover-s{background:var(--grad);-webkit-background-clip:text;background-clip:text}
+.cover.light .sub{color:var(--muted)} .cover.light .sub s{color:rgba(11,13,18,.4)}
+.cover.light .cover-who{color:var(--ink);border-left-color:var(--accent)} .cover.light .cover-who span{color:var(--muted)}
+.cover-who .cv-date{margin-top:6px;font-size:16px;font-weight:600;letter-spacing:.02em}.cover.light .cover-who .cv-date{color:var(--accent-d)}
+/* ücretsiz araçlar rozeti her yerde aynı boy; araç adları kalın */
+.foot p.toolbox{font-size:var(--fs-s)}
+.toolbox strong{font-weight:700;color:var(--ink)}
+/* çizgisiz, küçük metinli liste (DORA) */
+.cols.nolines>*+*{border-left:0}
+.mlist.sm li{border-top:0;padding:10px 0}
+.mlist.sm p b{font-size:var(--fs-m)}
+.mlist.sm p span{font-size:var(--fs-s);margin-top:2px}
+/* alttaki not biraz yukarıda (19, 21, 28) */
+.meme-left img{object-position:left center}
+.big-r .flow b{font-size:var(--fs-m);white-space:nowrap}
+.big-r .toolbox{white-space:nowrap}
+.foot.up{margin-bottom:36px}
+/* 8 öğeli ızgara: daha sıkı, daha yukarıda (21, 28) */
+.igrid.c4.g8{gap:22px 28px;max-width:1060px}
+.body.top8{justify-content:flex-start;padding-top:36px}
+/* notes overlay */
+.igrid .ref{display:block;margin-top:12px;padding-top:10px;border-top:1.5px solid var(--line);font-style:normal;font-size:var(--fs-s);font-weight:600;color:var(--accent-d);line-height:1.35}
+/* notes drawer */
+.notes-panel{--np-ink:#14171F;--np-muted:#4A5160;--np-acc:#4338CA;--np-acc-l:rgba(79,70,229,.09);position:fixed;left:50%;bottom:0;width:min(1240px,calc(100vw - 32px));max-height:min(52vh,520px);display:flex;flex-direction:column;background:rgba(251,251,253,.86);-webkit-backdrop-filter:blur(22px) saturate(1.3);backdrop-filter:blur(22px) saturate(1.3);border:1px solid rgba(20,23,31,.08);border-bottom:0;border-radius:22px 22px 0 0;box-shadow:0 -18px 50px rgba(20,23,31,.18),0 -1px 0 rgba(255,255,255,.7) inset;color:var(--np-ink);z-index:50;transform:translate(-50%,calc(100% + 30px));transition:transform .5s cubic-bezier(.22,1,.36,1);visibility:hidden}
+body.show-notes .notes-panel{transform:translate(-50%,0);visibility:visible}
+.notes-panel .np-head{flex:none;position:relative;display:flex;align-items:center;gap:12px;padding:20px 28px 14px;border-bottom:1px solid rgba(20,23,31,.07)}
+.notes-panel .np-grip{position:absolute;top:8px;left:50%;width:44px;height:5px;margin-left:-22px;border-radius:9px;background:rgba(20,23,31,.16)}
+.notes-panel h4{margin:0;font:700 12px/1 var(--font);letter-spacing:.14em;text-transform:uppercase;color:var(--np-acc)}
+.notes-panel .np-t{font:600 15px/1.2 var(--font);color:var(--np-ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.notes-panel .np-n{margin-left:auto;font:600 12px/1 var(--mono);color:var(--np-muted);background:rgba(20,23,31,.05);padding:6px 10px;border-radius:999px;white-space:nowrap}
+.notes-panel .np-x{flex:none;width:32px;height:32px;border:0;border-radius:50%;background:rgba(20,23,31,.06);color:var(--np-muted);font:400 20px/1 var(--font);cursor:pointer;display:grid;place-items:center}
+.notes-panel .np-x:hover{background:rgba(20,23,31,.12);color:var(--np-ink)}
+.notes-panel .np-body{overflow:auto;padding:18px 28px 26px;scrollbar-width:thin;scrollbar-color:rgba(20,23,31,.2) transparent}
+.notes-panel dl.gl{margin:0;columns:3 330px;column-gap:36px}
+.notes-panel dl.gl>div{break-inside:avoid;padding:0 0 18px}
+.notes-panel .np-n:empty{display:none}
+.notes-panel dt{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 10px;font:700 16px/1.3 var(--font);color:var(--np-ink);margin-bottom:5px}
+.notes-panel dt em{font:600 11.5px/1 var(--font);font-style:normal;letter-spacing:.01em;color:var(--np-acc);background:var(--np-acc-l);padding:4px 8px;border-radius:999px;white-space:nowrap}
+.notes-panel dd{margin:0;font:400 16px/1.58 "Source Serif 4",Georgia,serif;color:var(--np-muted)}
+.notes-panel .np-empty{margin:4px 0;font:italic 400 16px/1.5 "Source Serif 4",Georgia,serif;color:var(--np-muted)}
+.pp .pn dl.gl{margin:0;display:flex;flex-direction:column;gap:12px}
+.pp .pn dt{font-weight:700;color:#F0D27A} .pp .pn dt em{font-style:normal;font-size:12px;opacity:.7;margin-left:8px;color:#B9C3D0}
+.pp .pn dd{margin:2px 0 0;font-family:"Source Serif 4",Georgia,serif}
+/* presenter */
+body.presenter{background:#14202F}
+body.presenter .viewport{right:40%}
+.pp{display:none}
+body.presenter .pp{display:flex;position:fixed;top:0;right:0;bottom:0;width:40%;flex-direction:column;gap:12px;padding:18px 20px;color:#F6EFE4;overflow:auto}
+.pp .timer{font-family:var(--mono);font-size:34px;font-weight:700;color:#F0D27A}
+.pp .row1{display:flex;justify-content:space-between;align-items:center}
+.pp .meta{font-size:14px;color:#B9C3D0}
+.pp .nxt{background:#22324A;border-radius:10px;padding:10px 14px;font-size:14px}
+.pp .nxt b{color:#F0D27A}
+.pp .pn{background:#22324A;border-radius:10px;padding:14px 16px;font-size:17px;line-height:1.55;flex:1}
+.pp .pn a{color:#F0D27A}
+.pp button{background:#F0D27A;border:0;border-radius:8px;padding:6px 12px;font-weight:700;cursor:pointer;font-family:var(--font)}
+/* print */
+@media print{
+  @page{size:1280px 720px;margin:0}
+  html,body{background:#fff}
+  .viewport{position:static;overflow:visible}
+  .deck{position:static;transform:none;box-shadow:none;width:auto;height:auto;background:none}
+  .slide{position:relative;display:flex !important;width:1280px;height:720px;page-break-after:always;break-after:page;background:var(--paper)}
+  .step{opacity:1 !important;transform:none !important}
+  .stamp-hit{transform:rotate(-12deg) !important}
+  .prog,.notes-panel,.pp{display:none !important}
+  body.print-notes .slide{padding-bottom:140px}
+  body.print-notes .slide > aside.notes{display:block;position:absolute;left:72px;right:72px;bottom:8px;font-size:11px;color:#444;background:#fff;border-top:1px solid #ccc;padding-top:4px;max-height:120px;overflow:hidden}
+}
+@media (prefers-reduced-motion:reduce){.step,.prog .fill,.prog .chip{transition:none}.prog.go .fill::after,.prog.bump .chip{animation:none}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><symbol id="i-activity" viewBox="0 0 24 24"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></symbol><symbol id="i-alert" viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></symbol><symbol id="i-archive" viewBox="0 0 24 24"><rect width="20" height="5" x="2" y="3" rx="1"/><path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8"/><path d="M10 12h4"/></symbol><symbol id="i-bank" viewBox="0 0 24 24"><path d="M3 22h18"/><path d="M6 18v-7"/><path d="M10 18v-7"/><path d="M14 18v-7"/><path d="M18 18v-7"/><path d="m12 2 8 5H4z"/></symbol><symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></symbol><symbol id="i-book" viewBox="0 0 24 24"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></symbol><symbol id="i-box" viewBox="0 0 24 24"><path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="m3 8 9 5 9-5"/><path d="M12 13v8"/></symbol><symbol id="i-branch" viewBox="0 0 24 24"><path d="M6 3v12"/><circle cx="18" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M18 9a9 9 0 0 1-9 9"/></symbol><symbol id="i-building" viewBox="0 0 24 24"><path d="M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18Z"/><path d="M6 12H4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"/><path d="M18 9h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-2"/><path d="M10 6h4"/><path d="M10 10h4"/><path d="M10 14h4"/><path d="M10 18h4"/></symbol><symbol id="i-bulb" viewBox="0 0 24 24"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/></symbol><symbol id="i-calendar" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/></symbol><symbol id="i-cap" viewBox="0 0 24 24"><path d="M22 10 12 5 2 10l10 5 10-5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></symbol><symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol><symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></symbol><symbol id="i-code" viewBox="0 0 24 24"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></symbol><symbol id="i-compass" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m16.24 7.76-2.12 6.36-6.36 2.12 2.12-6.36z"/></symbol><symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></symbol><symbol id="i-file" viewBox="0 0 24 24"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M16 13H8"/><path d="M16 17H8"/><path d="M10 9H8"/></symbol><symbol id="i-flask" viewBox="0 0 24 24"><path d="M9 3h6"/><path d="M10 3v6L4.5 19a1.5 1.5 0 0 0 1.3 2h12.4a1.5 1.5 0 0 0 1.3-2L14 9V3"/><path d="M7 15h10"/></symbol><symbol id="i-gauge" viewBox="0 0 24 24"><path d="m12 14 4-4"/><path d="M3.34 19a10 10 0 1 1 17.32 0"/></symbol><symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></symbol><symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></symbol><symbol id="i-key" viewBox="0 0 24 24"><circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6"/><path d="m15.5 7.5 3 3L22 7l-3-3"/></symbol><symbol id="i-layers" viewBox="0 0 24 24"><path d="m12 2 10 5-10 5L2 7z"/><path d="m2 17 10 5 10-5"/><path d="m2 12 10 5 10-5"/></symbol><symbol id="i-left" viewBox="0 0 24 24"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></symbol><symbol id="i-link" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></symbol><symbol id="i-list" viewBox="0 0 24 24"><path d="m3 17 2 2 4-4"/><path d="m3 7 2 2 4-4"/><path d="M13 6h8"/><path d="M13 12h8"/><path d="M13 18h8"/></symbol><symbol id="i-lock" viewBox="0 0 24 24"><rect width="18" height="11" x="3" y="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></symbol><symbol id="i-mail" viewBox="0 0 24 24"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></symbol><symbol id="i-msg" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></symbol><symbol id="i-phone" viewBox="0 0 24 24"><rect width="14" height="20" x="5" y="2" rx="2"/><path d="M12 18h.01"/></symbol><symbol id="i-plane" viewBox="0 0 24 24"><path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"/></symbol><symbol id="i-pr" viewBox="0 0 24 24"><circle cx="18" cy="18" r="3"/><circle cx="6" cy="6" r="3"/><path d="M13 6h3a2 2 0 0 1 2 2v7"/><path d="M6 9v12"/></symbol><symbol id="i-refresh" viewBox="0 0 24 24"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></symbol><symbol id="i-rocket" viewBox="0 0 24 24"><path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z"/><path d="m12 15-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z"/><path d="M9 12H4s.55-3.03 2-4c1.62-1.08 5 0 5 0"/><path d="M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5"/></symbol><symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></symbol><symbol id="i-shield" viewBox="0 0 24 24"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/></symbol><symbol id="i-signal" viewBox="0 0 24 24"><path d="M2 20h.01"/><path d="M7 20v-4"/><path d="M12 20v-8"/><path d="M17 20V8"/><path d="M22 4v16"/></symbol><symbol id="i-star" viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01z"/></symbol><symbol id="i-switch" viewBox="0 0 24 24"><path d="m16 3 4 4-4 4"/><path d="M20 7H4"/><path d="m8 21-4-4 4-4"/><path d="M4 17h16"/></symbol><symbol id="i-tag" viewBox="0 0 24 24"><path d="M12.59 2.59A2 2 0 0 0 11.17 2H4a2 2 0 0 0-2 2v7.17a2 2 0 0 0 .59 1.42l8.7 8.7a2.43 2.43 0 0 0 3.42 0l6.58-6.58a2.43 2.43 0 0 0 0-3.42z"/><circle cx="7.5" cy="7.5" r="1"/></symbol><symbol id="i-toggle" viewBox="0 0 24 24"><rect x="1" y="6" width="22" height="12" rx="6"/><circle cx="16" cy="12" r="3"/></symbol><symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></symbol><symbol id="i-trend" viewBox="0 0 24 24"><path d="m22 7-8.5 8.5-5-5L2 17"/><path d="M16 7h6v6"/></symbol><symbol id="i-undo" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></symbol><symbol id="i-unlink" viewBox="0 0 24 24"><path d="m18.84 12.25 1.72-1.71a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="m5.17 11.75-1.71 1.71a5 5 0 0 0 7.07 7.07l1.71-1.71"/><path d="M8 2v3"/><path d="M2 8h3"/><path d="M16 19v3"/><path d="M19 16h3"/></symbol><symbol id="i-users" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></symbol><symbol id="i-wrench" viewBox="0 0 24 24"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94z"/></symbol><symbol id="i-zap" viewBox="0 0 24 24"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></symbol><symbol id="i-toolbox" viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M2 13h20"/><path d="M9 12v2"/><path d="M15 12v2"/></symbol></defs></svg>
+<div class="viewport" id="viewport">
+<div class="deck" id="deck">
+
+<!-- ===================== SLAYTLAR ===================== -->
+
+<!-- 1 KAPAK -->
+<section class="slide cover light" style="--bg:url(images/bg/bg-11.jpg)" data-section="hazirlik" data-cover data-title="Kapak">
+  <div class="cover-in">
+    <span class="kicker">İş değeri teslimi üzerine</span>
+    <h1 class="cover-t">Canlıya Giden Yol</h1>
+    <p class="cover-s">Kod yazmak yetmez</p>
+    <p class="sub">Bir ders projesinden binlerce kullanıcılı uygulamalara<br><s>Yazılımı</s> İş değerini güvenle ve kaliteyle teslim etmek</p>
+    <p class="cover-who"><b>Değer Canıbek</b><span>Teslimat Lideri · Turkish Technology</span><span class="cv-date">Aralık 2026 · İstinye Üniversitesi</span></p>
+  </div>
+  <aside class="notes"></aside>
+</section>
+
+<!-- 2 AÇILIŞ SORUSU -->
+<section class="slide soft" style="--bg:url(images/bg/bg-9.jpg)" data-section="hazirlik" data-title="Açılış sorusu">
+  <header class="hd"><span class="kicker">Bir soruyla başlayalım</span></header>
+  <div class="split" style="padding-bottom:64px">
+    <div style="flex:1.3;display:flex;flex-direction:column;justify-content:center;gap:32px">
+      <p class="q-big">Kodun çalışıyor.<br>İş bitti mi?</p>
+      <div class="step">
+        <p class="answer"><b>Bitmedi.</b> Kod senin bilgisayarında çalışıyor, ama henüz kimse onunla bir iş yapmadı.</p>
+        <p class="path3"><span><i></i>Bende çalışıyor</span><span class="ar">→</span><span><i></i>Canlıda çalışıyor</span><span class="ar">→</span><span><i></i>Kullanıcı işini yapıyor</span></p>
+      </div>
+    </div>
+    <figure class="meme" style="flex:1;margin:40px 48px" data-meme="works-on-my-machine" data-ext="png" data-title="It works on my machine" data-caption="“Bende çalışıyor.” — “O zaman senin bilgisayarını müşteriye verelim.”" data-src="blog.codinghorror.com/the-works-on-my-machine-certification-program"></figure>
+  </div>
+  <aside class="notes"></aside>
+</section>
+
+<!-- 3 BEN KİMİM -->
+<section class="slide soft" style="--bg:url(images/bg/bg-10.jpg)" data-section="hazirlik" data-title="Ben kimim">
+  <header class="hd">
+    <span class="kicker">Ben kimim?</span>
+    <h2>Değer Canıbek</h2>
+    <p class="role">Teslimat Lideri · Loj. Ürün Dir. <img class="tt-logo" src="images/turkish-technology.svg" alt="Turkish Technology"></p>
+  </header>
+  <div class="split" style="gap:72px;align-items:center;padding-bottom:40px">
+    <div class="stack" style="flex:1;gap:40px;margin-bottom:50px;position:relative;top:-20px">
+      <div><span class="lab">Sektörler</span>
+        <div class="stats"><div><b>7 yıl</b><span>Havacılık</span></div><div><b>5 yıl</b><span>Finans ve bankacılık</span></div><div><b>10 yıl</b><span>Teknoloji</span></div></div>
+      </div>
+      <div><span class="lab">Bugün</span>
+        <div class="stats"><div><b>~120</b><span>kişilik ekip</span></div><div><b>4</b><span>ürün canlıda</span></div></div>
+      </div>
+    </div>
+    <div style="flex:none;width:340px;padding-top:4px;position:relative;top:-18px;left:10px;zoom:1.2">
+      <span class="lab">Yolculuk</span>
+      <ul class="tl">
+        <li><b>Elektrik-Elektronik Mühendisi</b><span>0 yıl</span></li>
+        <li><b>Java Developer</b><span>~10 yıl</span></li>
+        <li><b>Teknik Program Yöneticisi</b><span>~10 yıl</span></li>
+        <li class="now"><b>Teslimat Lideri</b><span>2+ yıl · bugün</span></li>
+      </ul>
+    </div>
+  </div>
+  <aside class="notes"></aside>
+</section>
+
+<!-- 4 AJANDA -->
+<section class="slide soft" style="--bg:url(images/bg/bg-11.jpg)" data-section="hazirlik" data-title="Ajanda">
+  <header class="hd"><span class="kicker">Bugün</span><h2>Ajanda</h2></header>
+  <div class="body">
+    <ol class="agenda">
+      <li><span class="n">01</span><b>Teslimat ne demek?</b><span>Ödevden binlerce kullanıcılı ürüne</span></li>
+      <li><span class="n">02</span><b>Sola kaydır</b><span>Kalite kontrollerini işin başına almak</span></li>
+      <li><span class="n">03</span><b>Teslimat modelleri</b><span>Hız mı, prosedür mü?</span></li>
+      <li><span class="n">04</span><b>Kutunun içi</b><span>Koddan başka ne teslim ediyoruz?</span></li>
+      <li><span class="n">05</span><b>Canlı sonrası</b><span>Yayına çıktıktan sonra neler oluyor?</span></li>
+      <li><span class="n">06</span><b>AI</b><span>Teslimatın her adımında yapay zekâ</span></li>
+      <li><span class="n">07</span><b>Senin projen</b><span>Yarın hemen başlayabileceklerin</span></li>
+    </ol>
+  </div>
+  <aside class="notes"></aside>
+</section>
+
+<!-- 5 TESLİMAT NE DEMEK -->
+<section class="slide soft" style="--bg:url(images/bg/bg-7.jpg)" data-section="hazirlik" data-title="Teslimat ne demek?">
+  <header class="hd"><span class="kicker">Bölüm 1 · Teslimat ne demek?</span><h2>"Teslim ettim" ne zaman <span class="accent">teslimat</span> olur?</h2></header>
+  <div class="body" style="flex:none">
+    <div class="journey">
+      <div class="jcol"><div class="jdot"><i style="width:14px;height:14px"></i></div><span class="who">Bir kişi: hocan</span><b>Ders projesi</b><p class="said">"Zip'i yükledim."</p><p class="real"><svg class="ic"><use href="#i-check"/></svg><span>Hoca projeyi açıp çalıştırabildi, README'den ne yaptığını anladı.</span></p></div>
+      <div class="jcol"><div class="jdot"><i style="width:22px;height:22px"></i></div><span class="who">Birkaç kişi</span><b>Kişisel proje</b><p class="said">"GitHub'a push'ladım."</p><p class="real"><svg class="ic"><use href="#i-check"/></svg><span>Hiç tanımadığın biri kurup kullanabildi.</span></p></div>
+      <div class="jcol"><div class="jdot"><i style="width:32px;height:32px"></i></div><span class="who">Yüzlerce kişi</span><b>Arkadaşlarla uygulama</b><p class="said">"Mağazaya çıktı."</p><p class="real"><svg class="ic"><use href="#i-check"/></svg><span>İnsanlar indiriyor, geri geliyor, çevresine öneriyor. Uygulama çökünce ilk sen haberdar oluyorsun.</span></p></div>
+      <div class="jcol"><div class="jdot"><i style="width:44px;height:44px"></i></div><span class="who">Binlerce kişi</span><b>Binlerce kullanıcılı ürün</b><p class="said">"Canlıya aldık."</p><p class="real"><svg class="ic"><use href="#i-check"/></svg><span>Kullanıcılar işlerini yeni sürümle yapabiliyor ve kimse sürpriz yaşamadı.</span></p></div>
+    </div>
+  </div>
+  <div class="foot big" style="margin-top:56px"><span class="tb"><svg class="ic"><use href="#i-bulb"/></svg></span><p><span class="tag">TL;DR:</span> Kullanıcı, siz yanında olmadan da işini yapabiliyorsa teslim etmişsiniz demektir.</p></div>
+  <aside class="notes"></aside>
+</section>
+
+<!-- 6 SOLA KAYDIR -->
+<section class="slide soft" style="--bg:url(images/bg/bg-8.jpg)" data-section="hazirlik" data-title="Sola kaydır">
+  <header class="hd"><span class="kicker">Bölüm 2 · Sola kaydır</span><h2>Kontroller ne kadar erken yapılırsa, teslimat günü <span class="accent" style="white-space:nowrap">o kadar az sürpriz</span> çıkar</h2></header>
+  <div class="body">
+    <div class="lane">
+      <div class="st"><span class="sd"><svg class="ic"><use href="#i-bulb"/></svg></span><b>Fikir</b><span>gereksinim</span></div>
+      <div class="st"><span class="sd"><svg class="ic"><use href="#i-code"/></svg></span><b>Kod</b><span>IDE, PR</span></div>
+      <div class="st"><span class="sd"><svg class="ic"><use href="#i-box"/></svg></span><b>Build</b><span>CI</span></div>
+      <div class="st"><span class="sd"><svg class="ic"><use href="#i-flask"/></svg></span><b>Test ortamı</b><span>entegrasyon</span></div>
+      <div class="st"><span class="sd"><svg class="ic"><use href="#i-users"/></svg></span><b>UAT / staging</b><span>gerçeğe yakın</span></div>
+      <div class="st"><span class="sd"><svg class="ic"><use href="#i-rocket"/></svg></span><b>Canlı</b><span>kullanıcı</span></div>
+    </div>
+    <div class="split">
+      <div class="stack" style="flex:1;justify-content:center;gap:28px">
+        <div><span class="lab red" style="margin-bottom:8px">Eski usul</span><p>Güvenlik, performans ve kalite kontrolleri en sonda, canlıya çıkmadan hemen önce yapılır. Sorunlar da teslimat gecesi ortaya çıkar.</p></div>
+        <div><span class="lab green" style="margin-bottom:8px">Sola kaydırılmış</span><p>Aynı kontroller kod yazılırken ve her commit'te <b>otomatik olarak yapılır.</b></p></div>
+      </div>
+      <figure class="meme" style="flex:1.15;position:relative;top:15px" data-meme="unit-vs-integration" data-ext="gif" data-title="Unit test geçti, integration test…" data-caption="İki kapı da tek tek mükemmel açılıyor. Birlikte açılınca birbirine çarpıyor." data-src="tenor.com/view/unit-vs-integration-tests-gif-24903920"></figure>
+    </div>
+  </div>
+  <aside class="notes"></aside>
+</section>
+
+<!-- 7 KAPILAR -->
+<section class="slide soft" style="--bg:url(images/bg/bg-7.jpg)" data-section="hazirlik" data-title="Kalite ve güvenlik kapıları">
+  <header class="hd"><span class="kicker">Kalite kapıları</span><h2>Kalite kapıları ve her birinin sorduğu soru</h2></header>
+  <div class="split">
+    <ul class="ilist gates" style="flex:1.15">
+      <li><span class="ib"><svg class="ic"><use href="#i-pr"/></svg></span><p><b>Kod inceleme (PR)</b><span class="when">her PR</span><span>Başka biri de anlıyor mu, doğru mu?</span></p></li>
+      <li><span class="ib"><svg class="ic"><use href="#i-flask"/></svg></span><p><b>Unit ve integration test</b><span class="when">her commit</span><span>Parçalar tek tek ve birlikte çalışıyor mu?</span></p></li>
+      <li><span class="ib"><svg class="ic"><use href="#i-search"/></svg></span><p><b>Statik analiz (SAST, lint)</b><span class="when">her commit</span><span>Bilinen bir hata ya da zafiyet kalıbı var mı?</span></p></li>
+      <li><span class="ib"><svg class="ic"><use href="#i-box"/></svg></span><p><b>Bağımlılık taraması</b><span class="when">her gün</span><span>Kullandığımız paketlerde bilinen zafiyet var mı?</span></p></li>
+      <li><span class="ib"><svg class="ic"><use href="#i-key"/></svg></span><p><b>Secret taraması</b><span class="when">her push</span><span>Koda şifre ya da API anahtarı karışmış mı?</span></p></li>
+      <li><span class="ib"><svg class="ic"><use href="#i-gauge"/></svg></span><p><b>Yük testi</b><span class="when">sürüm öncesi</span><span>10.000 kişi aynı anda gelirse ne olur?</span></p></li>
+      <li><span class="ib"><svg class="ic"><use href="#i-list"/></svg></span><p><b>Definition of Done</b><span class="when">her iş sonunda</span><span>Test, doküman, sürüm notları, izleme hazır mı?</span></p></li>
+    </ul>
+    <figure class="meme" style="flex:1" data-meme="qa-bar" data-ext="jpg" data-title="Bir QA mühendisi bara girer…" data-caption="1 bira, 0 bira, 99999999 bira, -1 bira, “qwerty” bira ister. İlk gerçek müşteri tuvaletin yerini sorar. Bar alev alır." data-src="twitter.com/brenankeller/status/1068615953989087232"></figure>
+  </div>
+  <aside class="notes"><dl class="gl"><div><dt>Kod inceleme (code review)<em>Süreç</em></dt><dd>Bir değişikliği yazan dışında en az bir kişinin okuyup onaylaması. Genelde PR üzerinde yapılır.</dd></div><div><dt>SAST (statik analiz)<em>Araç sınıfı</em></dt><dd>Static Application Security Testing: kodu çalıştırmadan okuyup bilinen hata ve zafiyet kalıplarını arar. Ör. CodeQL (GitHub), SonarQube (SonarSource), Semgrep.</dd></div><div><dt>Lint<em>Araç sınıfı</em></dt><dd>Kodu çalıştırmadan stil ve basit hata kurallarına göre denetleyen araç: kullanılmayan değişken, tutarsız yazım, şüpheli ifade. Ör. ESLint (JavaScript), Ruff (Python), Checkstyle (Java). Adı, 1978'de C dili için yazılan “lint” programından gelir.</dd></div><div><dt>Bağımlılık taraması (SCA)<em>Araç sınıfı</em></dt><dd>Software Composition Analysis: projenin kullandığı paketleri bilinen zafiyet veritabanlarıyla (CVE) karşılaştırır. Ör. Dependabot, Snyk, OSV-Scanner.</dd></div><div><dt>Secret taraması<em>Araç sınıfı</em></dt><dd>Kodda ve commit geçmişinde şifre, API anahtarı ve token arar. Ör. GitHub secret scanning, Gitleaks, GitGuardian.</dd></div><div><dt>API anahtarı<em>Kavram</em></dt><dd>Bir servise programla erişmek için kullanılan gizli kimlik bilgisi. Şifre gibi korunması gerekir.</dd></div><div><dt>Yük testi<em>Test türü</em></dt><dd>Sisteme çok sayıda sanal kullanıcı gönderip hangi yükte yavaşladığını ya da çöktüğünü ölçen test.</dd></div><div><dt>Definition of Done (DoD)<em>Scrum terimi</em></dt><dd>Bir işin “bitti” sayılması için ekibin baştan anlaştığı kontrol listesi: test, inceleme, doküman, sürüm notu gibi.</dd></div><div><dt>QA (Quality Assurance)<em>Rol · Süreç</em></dt><dd>Kalite güvencesi. Yazılımın test edilmesi ve kalitesinin sağlanmasıyla ilgilenen rol ve süreç.</dd></div></dl></aside>
+</section>
+
+<!-- 8 MİT 100X -->
+<section class="slide dark" style="--bg:url(images/bg/bg-5.jpg)" data-section="hazirlik" data-title="Mit: 100 kat pahalı">
+  <header class="hd"><span class="kicker">Bunlara inanmayın</span></header>
+  <div class="myth">
+    <div class="myth-q">
+      <p class="q">"Canlıda bulunan hata, tasarımda bulunandan <span class="red">100 kat</span> pahalıdır."</p>
+      <p class="attr">Kaynak olarak hep "IBM Systems Sciences Institute" gösterilir.</p>
+      <span class="stamp stamp-hit step">Kaynak<br>bulunamadı</span>
+    </div>
+    <div class="take step with-prev"><span class="tb"><svg class="ic"><use href="#i-bulb"/></svg></span><p>Böyle bir çalışma hiç yayımlanmadı; iz, 1981 civarına ait bir IBM iç eğitim notunda kayboluyor. Hatayı erken yakalamak çoğu zaman yine daha ucuzdur, ama bir rakamı tekrarlamadan önce kaynağına bakın.</p></div>
+  </div>
+  <aside class="notes"></aside>
+</section>
+
+<!-- 9 QUIZ AÇIK KAYNAK -->
+<section class="slide dark" style="--bg:url(images/bg/bg-2.jpg)" data-section="hazirlik" data-title="Sizce kaç? Açık kaynak">
+  <header class="hd"><span class="kicker">Sizce kaç?</span><h2>Ticari bir yazılımın kodunun <span class="accent">yüzde kaçı</span> aslında açık kaynak?</h2></header>
+  <div class="body mid" style="--bw:180px;padding-bottom:24px">
+    <div class="box ans step"><span class="big">%70</span><div><p>İncelenen ticari yazılımların <b>%97</b>'sinde açık kaynak kod var; kodun ortalama <b>%70</b>'i açık kaynaktan geliyor. <b>%86</b>'sında bilinen bir zafiyet var.</p><span class="cite">Black Duck OSSRA 2025 · 965 ticari yazılım, çoğu şirket satın almalarındaki denetimlerden</span></div></div>
+    <div class="box ans warn step"><span class="big">581</span><div><p>2026 raporunda bir yazılımda ortalama <b>581 bilinen zafiyet</b> çıktı. Bir yılda iki katından fazla arttı (+%107).</p><span class="cite">Black Duck OSSRA 2026 · 947 ticari yazılım</span></div></div>
+  </div>
+  <aside class="notes"><dl class="gl"><div><dt>Black Duck<em>Firma</em></dt><dd>ABD'li yazılım güvenliği şirketi. 2024'e kadar Synopsys'in Software Integrity Group birimiydi; ayrılınca Black Duck Software adını aldı. Ürünleri: Black Duck SCA (açık kaynak ve lisans taraması), Coverity (SAST), Polaris (bulut tabanlı güvenlik testi platformu), Seeker (IAST).</dd></div><div><dt>OSSRA<em>Rapor</em></dt><dd>Open Source Security and Risk Analysis: Black Duck'ın yıllık raporu. Şirket satın almalarında yapılan kod denetimlerinin anonim verisiyle açık kaynak kullanımını, zafiyetleri ve lisans risklerini ölçer.</dd></div><div><dt>Zafiyet (vulnerability)<em>Kavram</em></dt><dd>Saldırganın kötüye kullanabileceği güvenlik açığı. Bilinenler CVE numarasıyla kaydedilir; ör. Log4Shell = CVE-2021-44228.</dd></div><div><dt>Satın alma denetimi (due diligence)<em>Kavram</em></dt><dd>Bir şirket satın alınmadan önce kodunun, lisanslarının ve risklerinin incelenmesi. OSSRA verisi bu denetimlerden gelir.</dd></div></dl></aside>
+</section>
+
+<!-- 10 BAĞIMLILIKLAR -->
+<section class="slide soft" style="--bg:url(images/bg/bg-8.jpg)" data-section="hazirlik" data-title="Bağımlılıklar">
+  <header class="hd"><span class="kicker">Bağımlılıklar</span><h2>Eklediğiniz paketler de <span class="accent">sizin kodunuz</span></h2></header>
+  <div class="split">
+    <figure class="meme" style="flex:.8" data-meme="xkcd-dependency" data-ext="png" data-title="xkcd 2347 · Dependency" data-caption="Bütün modern dijital altyapı… ve onu 2003'ten beri Nebraska'da tek başına, karşılıksız ayakta tutan birinin projesi." data-src="xkcd.com/2347 · CC BY-NC 2.5"></figure>
+    <div style="flex:1.2;display:flex;flex-direction:column;justify-content:center;gap:36px">
+      <ul class="ilist" style="gap:32px">
+        <li><span class="ib"><svg class="ic"><use href="#i-unlink"/></svg></span><p><b>left-pad · 2016</b><span>Bir metnin soluna boşluk ekleyen 11 satırlık bir paket. Sahibi npm'den kaldırınca, onu dolaylı yoldan kullanan Babel dahil binlerce proje 2,5 saat boyunca kurulamadı.</span></p></li>
+        <li><span class="ib"><svg class="ic"><use href="#i-alert"/></svg></span><p><b>Log4Shell · 2021</b><span>Java'nın en yaygın log kütüphanesindeki açık, saldırgana sunucuda kod çalıştırma imkânı veriyordu. Düzeltme aynı ay çıktı, ama 2025'te log4j indirmelerinin %13'ü hâlâ açığı taşıyan sürüm.</span></p></li>
+      </ul>
+      <div class="stack" style="gap:20px;border-top:1.5px solid var(--line);padding-top:28px">
+        <div class="take"><span class="tb"><svg class="ic"><use href="#i-bulb"/></svg></span><p>Zafiyetli paket indirmelerinin %95'inde düzeltilmiş sürüm zaten var. Yani çoğu zaman yapılması gereken tek şey güncellemek.</p></div>
+        <p class="toolbox" style="position:relative;top:18px"><span class="tbi"><svg class="ic"><use href="#i-toolbox"/></svg></span><span><b>Ücretsiz araçlar:</b> <strong>Dependabot</strong> · <strong>Renovate</strong> · <strong>OSV-Scanner</strong> · <strong>npm audit</strong> · <strong>OWASP Dependency-Check</strong></span></p>
+      </div>
+    </div>
+  </div>
+  <aside class="notes"><dl class="gl"><div><dt>Bağımlılık (dependency)<em>Kavram</em></dt><dd>Projenin çalışmak için kullandığı dış paket. O paketin kullandığı paketlere dolaylı (transitive) bağımlılık denir.</dd></div><div><dt>npm<em>Paket yöneticisi</em></dt><dd>JavaScript ve Node.js'in paket yöneticisi ve paket deposu. GitHub'a, dolayısıyla Microsoft'a ait.</dd></div><div><dt>left-pad<em>npm paketi</em></dt><dd>Bir metni istenen uzunluğa tamamlamak için soluna boşluk ya da karakter ekleyen 11 satırlık paket. Geliştiricisi Mart 2016'da bir isim anlaşmazlığından sonra paketlerini npm'den kaldırınca binlerce proje kurulamadı. Ardından npm, yayımlanmış paketlerin kaldırılmasını kısıtladı.</dd></div><div><dt>Babel<em>Araç</em></dt><dd>Yeni JavaScript kodunu eski tarayıcıların anlayacağı koda çeviren açık kaynak derleyici (transpiler).</dd></div><div><dt>log4j (Apache Log4j 2)<em>Java kütüphanesi</em></dt><dd>Apache Software Foundation'ın Java için log kütüphanesi. Uygulamanın olayları dosyaya ya da başka sistemlere kaydetmesini sağlar.</dd></div><div><dt>Log4Shell<em>Zafiyet</em></dt><dd>CVE-2021-44228, Aralık 2021. Log'a yazılan metin “${jndi:ldap://…}” gibi bir ifade içeriyorsa log4j dışarıdan kod indirip çalıştırıyordu (uzaktan kod çalıştırma, RCE). Önem puanı 10 üzerinden 10.</dd></div><div><dt>Dependabot<em>GitHub · SCA</em></dt><dd>GitHub'ın yerleşik aracı. Bağımlılıklarda zafiyet bulunca uyarır ve güncelleme PR'ı açar. Ücretsiz.</dd></div><div><dt>Renovate<em>Mend · Bağımlılık güncelleme</em></dt><dd>Mend.io'nun (eski WhiteSource) açık kaynak aracı. Bağımlılık güncellemeleri için otomatik PR açar; onlarca paket yöneticisini destekler.</dd></div><div><dt>OSV-Scanner<em>Google · SCA</em></dt><dd>Google'ın açık kaynak tarayıcısı. Bağımlılıkları OSV.dev açık zafiyet veritabanıyla karşılaştırır.</dd></div><div><dt>npm audit<em>npm · SCA</em></dt><dd>npm'e gömülü komut. Kilit dosyasındaki paketleri bilinen zafiyetlerle karşılaştırır; “npm audit fix” güncellemeyi dener.</dd></div><div><dt>OWASP Dependency-Check<em>OWASP · SCA</em></dt><dd>OWASP'ın açık kaynak aracı. Özellikle Java ve .NET projelerinde bağımlılıkları NVD (CVE) veritabanıyla karşılaştırır.</dd></div><div><dt>OWASP<em>Vakıf</em></dt><dd>Open Worldwide Application Security Project: uygulama güvenliği üzerine çalışan kâr amacı gütmeyen vakıf. En bilinen işi “OWASP Top 10” risk listesi.</dd></div><div><dt>xkcd 2347<em>Çizgi roman</em></dt><dd>Randall Munroe'nun xkcd web çizgi romanının 2020 tarihli “Dependency” bölümü. Koca bir altyapının, tek bir gönüllünün bakımını yaptığı küçük bir projeye dayandığını anlatır.</dd></div></dl></aside>
+</section>
+
+<!-- 11 QUIZ SECRET -->
+<section class="slide dark" style="--bg:url(images/bg/bg-3.jpg)" data-section="hazirlik" data-title="Sizce kaç? Sızan secret'lar">
+  <header class="hd"><span class="kicker">Sizce kaç?</span>
+    <h2>Bir yılda public <svg class="gh" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg> GitHub'a kaç <span class="accent">şifre ve API anahtarı</span> sızdı?</h2>
+    <p class="intro">Ölçek için: GitHub'da 225 milyondan fazla geliştirici var ve 2026'da her ay yaklaşık 30 milyon yeni repo açıldı.</p>
+  </header>
+  <div class="body mid" style="--bw:250px;gap:32px;padding-bottom:24px">
+    <div class="box ans step"><span class="big">28,65 M</span><div><p>2025'te public commit'lerde <b>28,65 milyon</b> yeni secret bulundu: bir yılda <b>%34</b> artış, bugüne kadarki en yüksek sayı. AI servislerinin anahtarlarında artış <b>%81</b>.</p><span class="cite">GitGuardian, State of Secrets Sprawl 2026</span></div></div>
+    <div class="facts step with-prev">
+      <ul class="ilist"><li><span class="ib"><svg class="ic"><use href="#i-lock"/></svg></span><p><b>"Private repo güvenli" değil</b><span>Şirket içi repoların %32'sinde secret var. Uber 2016'da, private bir repodaki AWS anahtarı yüzünden 57 milyon kişinin verisini kaptırdı.</span></p></li></ul>
+      <ul class="ilist"><li><span class="ib"><svg class="ic"><use href="#i-clock"/></svg></span><p><b>Ne kadar hızlı?</b><span>Bir deneyde açıkta bırakılan AWS anahtarı en hızlı 8 saniyede kullanıldı. Sızıntıların %28'i Slack ve Jira mesajlarında.</span></p></li></ul>
+    </div>
+  </div>
+  <aside class="notes"><dl class="gl"><div><dt>Secret<em>Kavram</em></dt><dd>Kodun içine girmemesi gereken gizli bilgi: şifre, API anahtarı, token, sertifika.</dd></div><div><dt>GitGuardian<em>Firma</em></dt><dd>2017'de Paris'te kurulan güvenlik şirketi. Kodda, commit geçmişinde ve Slack, Jira gibi araçlarda sızmış secret'ları bulan ürünler geliştirir; public GitHub'ı sürekli tarar. Küçük ekipler için ücretsiz katmanı ve ggshield adlı açık kaynak komut satırı aracı var.</dd></div><div><dt>State of Secrets Sprawl<em>Rapor</em></dt><dd>GitGuardian'ın yıllık raporu. Bir yılda public GitHub commit'lerinde bulunan secret'ların sayısını ve türünü yayımlar. “Sprawl”, secret'ların kontrolsüzce her yere dağılması demek.</dd></div><div><dt>Public · private repo<em>Kavram</em></dt><dd>Public repo'yu herkes görür. Private repo'yu yalnızca yetki verilen kişiler görür.</dd></div><div><dt>AWS<em>Amazon · Bulut</em></dt><dd>Amazon Web Services: Amazon'un bulut hizmetleri. Ele geçirilen bir AWS anahtarıyla sunucu açılabilir, veri okunabilir, fatura kabarabilir.</dd></div><div><dt>Uber<em>Firma</em></dt><dd>ABD'li araç çağırma ve teslimat şirketi. 2016'da saldırganlar private bir GitHub reposunda buldukları AWS anahtarıyla 57 milyon kullanıcı ve sürücünün verisine ulaştı.</dd></div><div><dt>Slack · Jira<em>Araç</em></dt><dd>Slack, Salesforce'un ekip içi mesajlaşma uygulaması. Jira, Atlassian'ın iş ve hata takip aracı.</dd></div></dl></aside>
+</section>
+
+<!-- 12 CROWDSTRIKE -->
+<section class="slide soft" style="--bg:url(images/bg/bg-9.jpg)" data-section="hazirlik" data-title="CrowdStrike 2024">
+  <header class="hd">
+    <span class="kicker">Gerçek hayattan · CrowdStrike · 19 Temmuz 2024</span>
+    <img class="logo" src="images/crowdstrike.svg" alt="CrowdStrike">
+    <h2>Bilgisayarları koruması gereken yazılım, onları kilitledi</h2>
+    <p class="intro">CrowdStrike Falcon, şirket bilgisayarlarını saldırılara karşı koruyan bir güvenlik yazılımı. Windows'un en derin katmanında çalışıyor.</p>
+  </header>
+  <div class="body mid" style="gap:36px;padding-bottom:12px">
+    <div class="kpi">
+      <div><b>8,5 milyon</b><span>Windows bilgisayar açılamadı, her açılışta mavi ekran verdi</span></div>
+      <div><b>78 dk</b><span>sonra hatalı dosya geri çekildi</span></div>
+      <div><b>10 gün</b><span>sonra bilgisayarların ancak %99'u yeniden çalışıyordu</span></div>
+    </div>
+    <div class="take"><span class="tb"><svg class="ic"><use href="#i-bulb"/></svg></span><p>Sensör 20 alan bekliyordu, güncelleme 21 alanla geldi ve aynı anda herkese gönderildi. Önce %1'e, sonra %10'a açılan kademeli bir yayın olsaydı sorun birkaç bilgisayarda kalırdı. CrowdStrike sonrasında güncellemeleri kademeli göndermeye başladı.</p></div>
+    <div class="cols" style="flex:none;border-top:1.5px solid var(--line);padding-top:24px">
+      <div><span class="lab" style="margin-bottom:8px">Neden bu kadar uzun sürdü?</span><p>Bilgisayarlar açılmadığı için düzeltme uzaktan gönderilemedi. BT ekipleri her makinedeki hatalı dosyayı tek tek elle sildi; diski şifreli makinelerde önce 48 haneli bir kurtarma anahtarı yazmak gerekti.</p></div>
+      <div><span class="lab" style="margin-bottom:8px;display:flex;align-items:center;gap:12px">Bonus <img src="images/uber-eats.svg" alt="Uber Eats" style="height:30px"></span><p>CrowdStrike, yardım eden iş ortaklarına özür olarak 10 dolarlık Uber Eats kuponu gönderdi. Uber kuponları dolandırıcılık sanıp iptal etti.</p></div>
+    </div>
+  </div>
+  <aside class="notes"><dl class="gl"><div><dt>CrowdStrike<em>Firma</em></dt><dd>2011'de kurulan ABD'li siber güvenlik şirketi. Ana ürünü Falcon platformu: bilgisayar ve sunucu güvenliği, tehdit istihbaratı ve olay müdahalesi.</dd></div><div><dt>Falcon sensörü<em>CrowdStrike · EDR</em></dt><dd>Bilgisayara kurulan güvenlik ajanı. Şüpheli davranışları gerçek zamanlı izleyip saldırıyı durdurur. Bu ürün sınıfına EDR (Endpoint Detection and Response) denir.</dd></div><div><dt>Çekirdek (kernel)<em>Kavram</em></dt><dd>İşletim sisteminin donanıma en yakın ve en yetkili katmanı. Burada çöken bir sürücü bütün sistemi durdurur.</dd></div><div><dt>Mavi ekran (BSOD)<em>Kavram</em></dt><dd>Blue Screen of Death: Windows'un ciddi bir hatadan sonra sistemi durdurup gösterdiği hata ekranı.</dd></div><div><dt>Channel File 291<em>Dosya</em></dt><dd>CrowdStrike'ın sensöre gönderdiği tespit kuralı dosyası. 19 Temmuz 2024'teki hatalı güncelleme buydu.</dd></div><div><dt>BitLocker<em>Microsoft · Disk şifreleme</em></dt><dd>Windows'un disk şifreleme özelliği. Sistem açılmazsa diske erişmek için 48 haneli bir kurtarma anahtarı gerekir.</dd></div><div><dt>Kademeli yayın<em>Teknik</em></dt><dd>Yeni sürümü önce kullanıcıların küçük bir kısmına, sorun yoksa adım adım herkese açmak.</dd></div><div><dt>Uber Eats<em>Servis</em></dt><dd>Uber'in yemek siparişi ve teslimat servisi.</dd></div></dl></aside>
+</section>
+
+<!-- 13 CLOUDFLARE -->
+<section class="slide soft" style="--bg:url(images/bg/bg-10.jpg)" data-section="hazirlik" data-title="Cloudflare 2025">
+  <header class="hd">
+    <span class="kicker">Gerçek hayattan · Cloudflare · 18 Kasım 2025</span>
+    <h2>Cloudflare çökünce Ekşi, X, ChatGPT ve Sahibinden aynı anda açılmadı</h2>
+    <p class="intro">Cloudflare, siteler ile kullanıcılar arasında duran bir ağ; sitelerin yaklaşık beşte biri onun arkasında. Siteler ayakta olsa bile kullanıcılar hata sayfası gördü.</p>
+  </header>
+  <div class="cols">
+    <div><span class="lab">Ne oldu?</span>
+      <ul class="ilist tight">
+        <li><span class="ib n">1</span><p><b>14:28</b><span>Bir yetki değişikliği, bot korumanın ayar dosyasını iki katına çıkardı. 200 özellik sınırı aşıldı, proxy çöktü.</span></p></li>
+        <li><span class="ib n">2</span><p><b>İlk saatler</b><span>Dosya 5 dakikada bir yeniden üretildi; ağ bir çöktü bir düzeldi. Ekip önce saldırı sandı.</span></p></li>
+        <li><span class="ib n">3</span><p><b>17 gün sonra</b><span>Başka bir ayar değişikliği 25 dakikalık yeni bir kesinti yarattı.</span></p></li>
+      </ul>
+    </div>
+    <div><span class="lab green">Nasıl önlenebilirdi?</span>
+      <ul class="ilist tight">
+        <li><span class="ib g"><svg class="ic"><use href="#i-check"/></svg></span><p><b>Ayar dosyası da test edilir</b><span>Boyutu ve yapısı yayından önce otomatik kontrol edilir.</span></p></li>
+        <li><span class="ib g"><svg class="ic"><use href="#i-signal"/></svg></span><p><b>Kademeli yayın</b><span>Yeni dosya önce küçük bir bölgeye gider.</span></p></li>
+        <li><span class="ib g"><svg class="ic"><use href="#i-undo"/></svg></span><p><b>Son sağlam sürümle devam</b><span>Bozuk dosya gelince sistem çökmez, eskisini kullanır.</span></p></li>
+      </ul>
+    </div>
+  </div>
+  <div class="foot"><p class="toolbox"><span class="tbi"><svg class="ic"><use href="#i-toolbox"/></svg></span><span><b>Ücretsiz araçlar:</b> <strong>JSON Schema</strong> + <strong>GitHub Actions</strong> ile ayar doğrulama · <strong>OpenFeature</strong>, <strong>Unleash</strong> (kapatma düğmesi)</span></p></div>
+  <aside class="notes"><dl class="gl"><div><dt>Cloudflare<em>Firma</em></dt><dd>2009'da kurulan ABD'li internet altyapı şirketi. Ürünleri: CDN (içeriği kullanıcıya yakın sunuculardan sunma), DDoS koruması, WAF (web uygulama güvenlik duvarı), DNS (1.1.1.1), bot yönetimi, Workers (sunucusuz kod çalıştırma).</dd></div><div><dt>Proxy (ters vekil sunucu)<em>Kavram</em></dt><dd>Kullanıcı ile site arasında duran sunucu. İsteği alıp siteye iletir; bu sırada trafiği hızlandırır ve süzer.</dd></div><div><dt>Bot Management<em>Cloudflare · Ürün</em></dt><dd>Gelen isteğin insandan mı bottan mı geldiğini makine öğrenmesiyle puanlayan ürün. Modelin kullandığı özellik (feature) dosyası birkaç dakikada bir yeniden üretilip bütün ağa dağıtılır.</dd></div><div><dt>ClickHouse<em>Veritabanı</em></dt><dd>Yandex kökenli, açık kaynak, sütun tabanlı analitik veritabanı. Cloudflare özellik dosyasını bu veritabanından bir sorguyla üretiyordu.</dd></div><div><dt>JSON Schema<em>Açık standart · Doğrulama</em></dt><dd>Bir JSON dosyasının hangi alanları, hangi türde ve hangi sınırlarla içermesi gerektiğini tanımlayan standart. Dosya yayından önce bu şemaya göre otomatik kontrol edilebilir.</dd></div><div><dt>GitHub Actions<em>GitHub · CI/CD</em></dt><dd>GitHub'ın yerleşik otomasyon servisi. Her push ya da PR'da test, derleme ve dağıtım adımlarını çalıştırır. Public repolarda ücretsiz.</dd></div><div><dt>OpenFeature<em>CNCF · Feature flag standardı</em></dt><dd>Feature flag'ler için sağlayıcıdan bağımsız açık API standardı. Cloud Native Computing Foundation (CNCF) projesi.</dd></div><div><dt>Unleash<em>Unleash · Feature flag</em></dt><dd>Norveç kökenli açık kaynak feature flag platformu. Kendi sunucunuza kurulabilir.</dd></div><div><dt>Kapatma düğmesi (kill switch)<em>Teknik</em></dt><dd>Sorunlu bir özelliği yeni deploy yapmadan, bir ayarla anında kapatmayı sağlayan mekanizma.</dd></div></dl></aside>
+</section>
+
+<!-- 14 E-DEVLET / ÖSYM -->
+<section class="slide soft" style="--bg:url(images/bg/bg-11.jpg)" data-section="hazirlik" data-title="Yük: e-Devlet ve ÖSYM">
+  <header class="hd">
+    <span class="kicker">Gerçek hayattan · bizden</span>
+    <h2>Kod doğru, ama herkes aynı dakikada geldi</h2>
+    <p class="intro">ÖSYM AİS (Aday İşlemleri Sistemi): adayların sınava başvurduğu, giriş belgesini aldığı ve sonucunu gördüğü site.</p>
+  </header>
+  <div class="cols">
+    <div><span class="lab">Ne oldu?</span>
+      <ul class="ilist tight">
+        <li><span class="ib n">1</span><p><b>10 Haziran 2026 · YKS</b><span>Giriş belgeleri açıklandı; 2 milyonu aşkın aday aynı anda girmeye çalıştı. Bağlantı hatası, saatlerce bekleme.</span></p></li>
+        <li><span class="ib n">2</span><p><b>30 Ekim 2026 · KPSS</b><span>Önlisans sonuçları açıklandı; beyaz ekran ve zaman aşımı.</span></p></li>
+        <li><span class="ib n">3</span><p><b>2023 · deprem sonrası</b><span>Hak sahipliği başvuruları alınamadı. AFAD başvuruları TC kimlik numarasının son hanesine göre günlere böldü.</span></p></li>
+      </ul>
+      <p class="tools" style="margin-top:auto;padding-top:16px">ÖSYM açıklama yapmadı; Cumhuriyet "kronik yoğunluk" dedi.</p>
+    </div>
+    <div><span class="lab green">Nasıl önlenebilirdi?</span>
+      <ul class="ilist tight">
+        <li><span class="ib g"><svg class="ic"><use href="#i-gauge"/></svg></span><p><b>Yük testi</b><span>Duyurudan önce 2 milyon kişiyi taklit edip sistemin nerede kırıldığını görmek.</span></p></li>
+        <li><span class="ib g"><svg class="ic"><use href="#i-layers"/></svg></span><p><b>Otomatik ölçekleme</b><span>Yük arttıkça sunucu sayısı kendiliğinden artar.</span></p></li>
+        <li><span class="ib g"><svg class="ic"><use href="#i-users"/></svg></span><p><b>Bekleme odası</b><span>Fazla gelen kullanıcı hata yerine sıraya girer: "Sıranız: 1.234".</span></p></li>
+      </ul>
+      <div style="margin-top:auto;padding-top:16px;position:relative;top:-18px"><p class="toolbox"><span class="tbi"><svg class="ic"><use href="#i-toolbox"/></svg></span><span><b>Ücretsiz yük testi:</b> <strong>k6</strong> · <strong>JMeter</strong> · <strong>Locust</strong></span></p></div>
+    </div>
+  </div>
+  <div class="foot"><span class="tb"><svg class="ic"><use href="#i-bulb"/></svg></span><p>Zirvenin ne zaman geleceği önceden belliydi: tarih, saat, kaç kişi. Bu yük önceden test edilebilirdi.</p></div>
+  <aside class="notes"><dl class="gl"><div><dt>Otomatik ölçekleme (autoscaling)<em>Teknik</em></dt><dd>Yük arttığında sunucu sayısının kendiliğinden artması, azaldığında geri düşmesi. Bulut sağlayıcılarının standart özelliği.</dd></div><div><dt>Bekleme odası (virtual waiting room)<em>Teknik</em></dt><dd>Kapasite dolunca yeni gelenleri sıraya alan ön sayfa. Ör. Cloudflare Waiting Room, Queue-it.</dd></div><div><dt>k6<em>Grafana Labs · Yük testi</em></dt><dd>Açık kaynak yük testi aracı. Senaryolar JavaScript ile yazılır, komut satırından çalışır. Grafana Labs 2021'de satın aldı.</dd></div><div><dt>JMeter<em>Apache · Yük testi</em></dt><dd>Apache Software Foundation'ın Java ile yazılmış, arayüzlü açık kaynak yük ve performans testi aracı.</dd></div><div><dt>Locust<em>Açık kaynak · Yük testi</em></dt><dd>Senaryoların Python ile yazıldığı açık kaynak yük testi aracı. Test canlı olarak web arayüzünden izlenir.</dd></div></dl></aside>
+</section>
+
+<!-- 15 ÜÇ MODEL -->
+<section class="slide soft" style="--bg:url(images/bg/bg-11.jpg)" data-section="yolda" data-title="Üç teslimat modeli">
+  <header class="hd"><span class="kicker">Bölüm 3 · Teslimat modelleri</span><h2>Tek bir doğru teslimat modeli yok</h2></header>
+  <div class="body">
+    <div class="mgrid">
+      <div class="h"></div>
+      <div class="h"><span class="ib"><svg class="ic"><use href="#i-zap"/></svg></span><div><b>Sürekli teslimat</b><span>Her değişiklik ayrı ayrı canlıya çıkar</span></div></div>
+      <div class="h"><span class="ib"><svg class="ic"><use href="#i-calendar"/></svg></span><div><b>Büyük periyodik sürüm</b><span>Değişiklikler birikir, ör. 6 ayda bir çıkar</span></div></div>
+      <div class="h"><span class="ib"><svg class="ic"><use href="#i-box"/></svg></span><div><b>Kütüphane yayını</b><span>Kodunuzu başkaları kendi projesine ekler</span></div></div>
+      <div class="rl">Bir sürümde</div><div>Tek, küçük bir değişiklik</div><div>Yüzlerce değişiklik</div><div>Numarası olan bir paket (ör. 2.4.1)</div>
+      <div class="rl">Canlıya almak</div><div>Otomatik, neredeyse zahmetsiz</div><div>Kod dondurma, provalar, gece çalışması</div><div>Yayınlamak kolay; asıl iş kimseyi bozmamak</div>
+      <div class="rl">Hata çıkarsa</div><div>Hangi değişiklik olduğu belli, hemen geri alınır</div><div>Yüzlerce değişiklik arasında suçlu aranır</div><div>Geri çekemezsiniz, düzeltilmiş yeni sürüm çıkarırsınız</div>
+      <div class="rl">Kimler</div><div>Web siteleri, SaaS ürünleri</div><div>Bankalar, regüle sektörler, gömülü sistemler</div><div>Açık kaynak projeler, SDK'lar, framework'ler</div>
+    </div>
+  </div>
+  <div class="foot"><span class="tb"><svg class="ic"><use href="#i-bulb"/></svg></span><p>Bir sürümde ne kadar çok değişiklik varsa risk o kadar büyür, hatayı bulmak da o kadar zorlaşır.</p></div>
+  <aside class="notes"></aside>
+</section>
+
+<!-- 16 AĞIR MI HIZLI MI -->
+<section class="slide soft" style="--bg:url(images/bg/bg-7.jpg)" data-section="yolda" data-title="Ağır prosedür mü, hız mı?">
+  <header class="hd"><span class="kicker">Hız mı, prosedür mü?</span><h2>Doğru cevap: <span class="accent">"Ürüne göre."</span> Yanlışın bedeli ne?</h2></header>
+  <div class="body mid" style="gap:64px">
+    <div class="spec" style="position:relative;top:-25px">
+      <div class="spec-ends"><span class="red">Ağır prosedür</span><span class="green">Hız</span></div>
+      <div class="spec-bar"><i style="left:10%"></i><i style="left:30%"></i><i style="left:50%"></i><i style="left:70%"></i><i style="left:90%"></i></div>
+      <div class="spec-lbl">
+        <div><svg class="ic"><use href="#i-plane"/></svg><b>Uçak yazılımı</b><span>sertifikasyon (DO-178C)</span></div>
+        <div><svg class="ic"><use href="#i-bank"/></svg><b>Bankacılık</b><span>regülasyon, denetim</span></div>
+        <div><svg class="ic"><use href="#i-phone"/></svg><b>Mobil uygulama</b><span>mağaza onayı</span></div>
+        <div><svg class="ic"><use href="#i-building"/></svg><b>Kurumsal SaaS</b><span>kademeli yayın</span></div>
+        <div><svg class="ic"><use href="#i-globe"/></svg><b>Web girişimi</b><span>günde onlarca deploy</span></div>
+      </div>
+    </div>
+    <div class="qs3">
+      <div><span class="qn">01</span><p>Hata olursa ne kaybolur? <b>Para mı, veri mi, can mı?</b></p></div>
+      <div><span class="qn">02</span><p>Ne kadar hızlı <b>geri alabilirim?</b> Saniyeler mi, haftalar mı?</p></div>
+      <div><span class="qn">03</span><p>Kaç kişiyi etkiler? <b>%1'e mi açtım, herkese mi?</b></p></div>
+    </div>
+  </div>
+  <aside class="notes"><dl class="gl"><div><dt>DO-178C<em>Standart</em></dt><dd>Havacılıkta uçuş yazılımlarının sertifikasyonunda kullanılan standart (RTCA, 2011). Yazılımın kritikliğine göre A'dan E'ye seviyeler tanımlar; A seviyesinde her gereksinimin testi ve izlenebilirliği istenir.</dd></div><div><dt>Deploy<em>Kavram</em></dt><dd>Yeni sürümü bir ortama kurup çalışır hâle getirmek.</dd></div><div><dt>Mağaza onayı (App Review)<em>Süreç</em></dt><dd>Apple ve Google'ın, mobil uygulamanın her sürümünü yayından önce kurallara uygunluk açısından incelemesi.</dd></div></dl></aside>
+</section>
+
+<!-- 17 QUIZ AMAZON -->
+<section class="slide dark" style="--bg:url(images/bg/bg-6.jpg)" data-section="yolda" data-title="Sizce kaç? Amazon">
+  <header class="hd"><span class="kicker">Sizce kaç?</span><h2>Amazon 2011'de kaç <span class="accent">saniyede bir</span> canlıya kod çıkarıyordu?</h2></header>
+  <div class="body mid" style="--bw:220px;gap:32px;padding-bottom:24px">
+    <div class="box ans step"><span class="big">11,6 sn</span><div><p>Hafta içi ortalama; bir saatte en fazla <b>1.079</b> deploy. 2014'te test ortamları dahil yılda ~<b>50 milyon</b>. 2024'te geliştirici başına haftalık canlı deploy bir yılda <b>%18,3</b> arttı.</p><span class="cite">Jon Jenkins, Velocity 2011 · Werner Vogels, 2014 · AWS Enterprise Strategy blogu</span></div></div>
+    <div class="facts step with-prev">
+      <ul class="ilist"><li><span class="ib"><svg class="ic"><use href="#i-layers"/></svg></span><p><b>Tek ürün değil, binlerce servis</b><span>Saatte ~310 deploy demek. 1.000 servis olsa her biri ortalama 3 saatte bir değişiyor.</span></p></li></ul>
+      <ul class="ilist"><li><span class="ib"><svg class="ic"><use href="#i-users"/></svg></span><p><b>İki pizza takımı</b><span>Her takım iki pizzayla doyacak kadar küçük ve kendi servisini başkasını beklemeden yayına alıyor.</span></p></li></ul>
+    </div>
+  </div>
+  <aside class="notes"><dl class="gl"><div><dt>Amazon<em>Firma</em></dt><dd>ABD'li e-ticaret ve bulut şirketi (1994). Bulut tarafı AWS.</dd></div><div><dt>Velocity<em>Konferans</em></dt><dd>O'Reilly Media'nın web performansı ve operasyon konferansı. 11,6 saniye rakamı 2011'deki bir konuşmadan geliyor.</dd></div><div><dt>Jon Jenkins<em>Kişi</em></dt><dd>2011'de Amazon'da mühendislik yöneticisi. Velocity 2011 konuşmasında Amazon'un deploy rakamlarını paylaştı.</dd></div><div><dt>Werner Vogels<em>Kişi</em></dt><dd>2005'ten beri Amazon'un teknoloji direktörü (CTO).</dd></div><div><dt>Mikroservis<em>Mimari</em></dt><dd>Uygulamayı, her biri ayrı geliştirilip ayrı yayına alınabilen küçük servislere bölen mimari.</dd></div><div><dt>İki pizza takımı<em>Kavram</em></dt><dd>Jeff Bezos'a atfedilen kural: bir takım iki pizzayla doyamayacak kadar büyükse fazla büyüktür. Amaç küçük, bağımsız ve kendi servisinin sahibi olan takımlar.</dd></div></dl></aside>
+</section>
+
+<!-- 18 TEKNİKLER -->
+<section class="slide soft" style="--bg:url(images/bg/bg-8.jpg)" data-section="yolda" data-title="Teslimat teknikleri">
+  <header class="hd"><span class="kicker">Teslimat teknikleri</span><h2>Riski küçültmenin 5 yolu</h2></header>
+  <div class="body">
+    <div class="igrid c5" style="margin-top:62px">
+      <div><span class="ii"><svg class="ic"><use href="#i-flask"/></svg></span><b>Geçici test ortamı</b><span>Her PR için otomatik açılan, PR kapanınca silinen bir önizleme linki.</span></div>
+      <div><span class="ii"><svg class="ic"><use href="#i-toggle"/></svg></span><b>Feature flag</b><span>Kod canlıda ama kapalı. Bir ayarla açılıp kapanır.</span></div>
+      <div><span class="ii"><svg class="ic"><use href="#i-signal"/></svg></span><b>Kademeli yayın</b><span>Önce kullanıcıların %1'i, sonra %10'u, sonra herkes. (Canary)</span></div>
+      <div><span class="ii"><svg class="ic"><use href="#i-switch"/></svg></span><b>Blue-green</b><span>Yeni sürüm eskisinin yanında hazır bekler; trafik tek seferde ona geçer.</span></div>
+      <div><span class="ii"><svg class="ic"><use href="#i-undo"/></svg></span><b>Geri alma</b><span>Tek komutla son sağlam sürüme dönüş. Önceden denenmiş olmalı.</span></div>
+    </div>
+    <div class="storyline" style="margin-top:56px">
+      <span class="lab" style="margin-bottom:8px">Google Cloud kesintisi · 12 Haziran 2025</span>
+      <p>Google'ın bulut altyapısında bir kota kontrol kodu feature flag olmadan yayına alındı. Boş bırakılmış bir alan yüzünden Google Cloud servisleri ve onlara bağlı uygulamalar dünya çapında ~3 saat aksadı. Google'ın kendi raporu: <i>"Bu değişiklik bir feature flag arkasında olsaydı, sorun staging'de yakalanırdı."</i></p>
+    </div>
+  </div>
+  <aside class="notes"><dl class="gl"><div><dt>Geçici test ortamı (ephemeral environment)<em>Teknik</em></dt><dd>Her PR için otomatik kurulan, PR kapanınca silinen ortam. Değişikliği kodu okumadan bir linkten denemeyi sağlar.</dd></div><div><dt>Feature flag<em>Teknik</em></dt><dd>Kodun içine yerleştirilen açma kapama anahtarı. Özellik canlıda durur ama ayar açılana kadar çalışmaz.</dd></div><div><dt>Canary<em>Teknik</em></dt><dd>Kademeli yayının diğer adı. Madencilerin zehirli gazı erken fark etmek için yanlarında götürdüğü kanaryadan gelir.</dd></div><div><dt>Blue-green deployment<em>Teknik</em></dt><dd>İki özdeş ortam: biri canlıda (mavi), yeni sürüm diğerinde (yeşil) hazır bekler. Trafik tek seferde yeşile geçer; sorun olursa maviye geri döner.</dd></div><div><dt>Geri alma (rollback)<em>Teknik</em></dt><dd>Sorunlu sürümden son sağlam sürüme dönmek.</dd></div><div><dt>Google Cloud<em>Google · Bulut</em></dt><dd>Google'ın bulut platformu: sunucu, veritabanı, depolama ve yapay zekâ servisleri.</dd></div><div><dt>Service Control<em>Google Cloud · Bileşen</em></dt><dd>Google Cloud API isteklerinde yetki, kota ve politika kontrolü yapan sistem. 12 Haziran 2025'te çöken bileşen buydu.</dd></div></dl></aside>
+</section>
+
+<!-- 20 DORA -->
+<section class="slide soft" style="--bg:url(images/bg/bg-9.jpg)" data-section="yolda" data-title="DORA metrikleri">
+  <header class="hd">
+    <span class="kicker">Teslimatı nasıl ölçeriz?</span>
+    <h2>DORA: hız ve kararlılık için <span class="accent">5 metrik</span></h2>
+    <p class="intro">DORA (DevOps Research and Assessment): 10 yılı aşkın süredir, her yıl binlerce ekiple yapılan teslimat performansı araştırması.</p>
+  </header>
+  <div class="cols nolines">
+    <div>
+      <div class="dh green"><svg class="ic"><use href="#i-zap"/></svg>Hız</div>
+      <ul class="mlist sm">
+        <li><span class="ib"><svg class="ic"><use href="#i-rocket"/></svg></span><p><b>Deploy sıklığı</b><span>Ne sıklıkla canlıya çıkıyoruz?</span></p></li>
+        <li><span class="ib"><svg class="ic"><use href="#i-clock"/></svg></span><p><b>Değişiklik teslim süresi</b><span>Commit'ten canlıya kaç saat, kaç gün?</span></p></li>
+        <li><span class="ib"><svg class="ic"><use href="#i-undo"/></svg></span><p><b>Toparlanma süresi</b><span>Sorunlu bir deploy'dan ne kadar sürede döndük?</span></p></li>
+      </ul>
+    </div>
+    <div>
+      <div class="dh red"><svg class="ic"><use href="#i-shield"/></svg>Kararlılık</div>
+      <ul class="mlist sm">
+        <li><span class="ib"><svg class="ic"><use href="#i-alert"/></svg></span><p><b>Değişiklik hata oranı</b><span>Deploy'ların yüzde kaçı soruna yol açıyor?</span></p></li>
+        <li><span class="ib"><svg class="ic"><use href="#i-refresh"/></svg></span><p><b>Rework oranı</b><span>Canlıdaki bir sorun yüzünden yapılan, planlanmamış düzeltme deploy'ları.</span></p></li>
+      </ul>
+    </div>
+  </div>
+  <div class="foot up"><span class="tb"><svg class="ic"><use href="#i-bulb"/></svg></span><p>İyi ekipler hem hızlı hem kararlı. Bu metriklerle kişi değerlendirilmez.</p></div>
+  <aside class="notes"><dl class="gl"><div><dt>DORA<em>Araştırma programı</em></dt><dd>DevOps Research and Assessment. 2014'ten beri her yıl State of DevOps raporunu yayımlar. Nicole Forsgren, Jez Humble ve Gene Kim kurdu; Google 2018'de satın aldı.</dd></div><div><dt>DevOps<em>Kavram</em></dt><dd>Yazılım geliştirme (Dev) ve operasyon (Ops) ekiplerini aynı hedefte birleştiren çalışma kültürü ve otomasyon pratikleri.</dd></div><div><dt>Deploy sıklığı<em>Metrik</em></dt><dd>Belirli bir sürede canlıya kaç kez çıkıldığı.</dd></div><div><dt>Değişiklik teslim süresi (lead time)<em>Metrik</em></dt><dd>Bir commit'in canlıya ulaşmasına kadar geçen süre.</dd></div><div><dt>Toparlanma süresi<em>Metrik</em></dt><dd>Sorun çıkaran bir deploy'dan sonra hizmetin normale dönmesine kadar geçen süre.</dd></div><div><dt>Değişiklik hata oranı<em>Metrik</em></dt><dd>Canlıya çıkan değişikliklerin yüzde kaçının soruna yol açıp düzeltme ya da geri alma gerektirdiği.</dd></div><div><dt>Rework oranı<em>Metrik</em></dt><dd>Canlıdaki bir sorun yüzünden yapılan, planlanmamış düzeltme deploy'larının oranı. DORA'ya 2024'te eklendi.</dd></div></dl></aside>
+</section>
+
+<!-- 21 KÜTÜPHANE -->
+<section class="slide soft" style="--bg:url(images/bg/bg-10.jpg)" data-section="yolda" data-title="Kütüphane yayınlamak">
+  <header class="hd"><span class="kicker">Kütüphane yayınlamak</span><h2>Kodunuz <span class="accent">başkalarının projelerinin içinde</span> yaşar</h2></header>
+  <div class="cols">
+    <div><span class="lab">Uygulama yayınlamaktan farkı</span>
+      <ul class="ilist tight">
+        <li><span class="ib"><svg class="ic"><use href="#i-undo"/></svg></span><p><b>Geri çağıramazsınız</b><span>Yanlış sürüm kullanıcıların projelerinde kalır; ancak düzeltilmiş yenisini çıkarırsınız.</span></p></li>
+        <li><span class="ib"><svg class="ic"><use href="#i-calendar"/></svg></span><p><b>Kullanıcı kendi takvimiyle günceller</b><span>Bazısı yarın, bazısı iki yıl sonra.</span></p></li>
+        <li><span class="ib"><svg class="ic"><use href="#i-tag"/></svg></span><p><b>Sürüm numarası neyin değiştiğini söyler</b><span>2.4.2 hata düzeltmesi, 2.5.0 yeni özellik, 3.0.0 "bazı şeyler bozulacak".</span></p></li>
+        <li><span class="ib"><svg class="ic"><use href="#i-clock"/></svg></span><p><b>Kaldırmadan önce uyarırsınız</b><span>Önce "kullanımdan kalkacak" diye işaretler, birkaç sürüm sonra kaldırırsınız.</span></p></li>
+      </ul>
+    </div>
+    <div><span class="lab">Hyrum Yasası</span>
+      <p class="hq">"Yeterince kullanıcınız varsa, belgede ne söz verdiğinizin önemi kalmaz: sisteminizin gözlemlenebilen her davranışına biri mutlaka bağımlıdır."</p>
+      <span class="cite">Hyrum Wright, Google</span>
+      <p style="margin-top:24px">Go, map elemanlarının hangi sırayla geleceğini hiç garanti etmedi; yine de programcılar o sıraya güvenen kod yazdı. Go ekibi artık sırayı her çalıştırmada bilerek karıştırıyor: kimse güvenemesin diye.</p>
+    </div>
+  </div>
+  <aside class="notes"><dl class="gl"><div><dt>Kütüphane (library)<em>Kavram</em></dt><dd>Başka projelerin içine eklenip kullanılan, tek başına çalışmayan kod paketi.</dd></div><div><dt>SemVer<em>Standart</em></dt><dd>Semantic Versioning: MAJOR.MINOR.PATCH biçiminde sürüm numarası. PATCH hata düzeltmesi, MINOR geriye uyumlu yeni özellik, MAJOR uyumu bozan değişiklik demek.</dd></div><div><dt>Deprecation<em>Kavram</em></dt><dd>Bir özelliğin “ileride kaldırılacak” diye işaretlenmesi. Kullanıcıya geçiş için zaman tanır.</dd></div><div><dt>Hyrum Yasası<em>Kavram</em></dt><dd>Google mühendisi Hyrum Wright'ın adını taşıyan gözlem: kullanıcı sayısı arttıkça belgelenmemiş davranışlara da bağımlılık oluşur. “Software Engineering at Google” (2020) kitabında anlatılır.</dd></div><div><dt>Go<em>Programlama dili</em></dt><dd>Google'ın 2009'da çıkardığı açık kaynak programlama dili. Sunucu ve altyapı yazılımlarında yaygın (Docker, Kubernetes).</dd></div><div><dt>map<em>Veri yapısı</em></dt><dd>Anahtar-değer tablosu (hash table). Go'da elemanların hangi sırayla döneceği garanti edilmez.</dd></div></dl></aside>
+</section>
+
+<!-- 22 KUTUNUN İÇİ -->
+<section class="slide soft" style="--bg:url(images/bg/bg-9.jpg)" data-section="kapida" data-title="Kutunun içinde ne var?">
+  <header class="hd"><span class="kicker">Bölüm 4 · Kod dışında ne teslim ediyoruz?</span><h2>Teslimatı aldınız. <span class="accent">Kod, içindekilerden sadece biri.</span></h2></header>
+  <div class="body top8">
+    <div class="igrid c4 g8">
+      <div class="first"><span class="ii"><svg class="ic"><use href="#i-code"/></svg></span><b>Kod</b><span>Çalışan, test edilmiş, izlenen.</span></div>
+      <div><span class="ii"><svg class="ic"><use href="#i-star"/></svg></span><b>Yeni bir yetenek</b><span>Kullanıcının dün yapamadığı bir şey.</span></div>
+      <div><span class="ii"><svg class="ic"><use href="#i-compass"/></svg></span><b>Daha iyi bir deneyim</b><span>Aynı işi daha hızlı, daha az hatayla yapmak.</span></div>
+      <div><span class="ii"><svg class="ic"><use href="#i-wrench"/></svg></span><b>Bir çözüm</b><span>Bir operasyon sorunu ortadan kalktı.</span></div>
+      <div><span class="ii"><svg class="ic"><use href="#i-file"/></svg></span><b>Sürüm notları</b><span>Ne değişti, kimi etkiliyor, ne yapmalı?</span></div>
+      <div><span class="ii"><svg class="ic"><use href="#i-book"/></svg></span><b>Kullanıcı kılavuzu</b><span>Nasıl yapılır, ekran görüntüleriyle.</span></div>
+      <div><span class="ii"><svg class="ic"><use href="#i-cap"/></svg></span><b>Eğitim ve duyuru</b><span>Kullanıcı, destek ekibi, satış hazır mı?</span></div>
+      <div><span class="ii"><svg class="ic"><use href="#i-switch"/></svg></span><b>Geçiş planı</b><span>Veri taşıma, gerekirse eski sürüme dönüş.</span></div>
+    </div>
+  </div>
+  <div class="foot up"><span class="tb"><svg class="ic"><use href="#i-bulb"/></svg></span><p>Bizde sürüm notları ve kılavuz güncellenmeden bir iş "bitti" sayılmıyor.</p></div>
+  <aside class="notes"></aside>
+</section>
+
+<!-- 23 DEĞER ZİNCİRİ -->
+<section class="slide soft" style="--bg:url(images/bg/bg-11.jpg)" data-section="kapida" data-title="Değer müşteride gerçekleşmeli">
+  <header class="hd"><span class="kicker">Teslim edildi ≠ işe yaradı</span><h2>Teslimat, hedeflenen iş değeri <span class="accent">kullanıcı için gerçekleştiğinde</span> tamamlanır.</h2></header>
+  <div class="body">
+    <div class="val3" style="margin-top:89px">
+      <div><i class="n1"></i><b>Kuruldu</b><span>Canlıda. Deploy yeşil.</span></div>
+      <div><i class="n2"></i><b class="accent">Kullanılıyor</b><span>Kullanıcılar yeni özelliği gerçekten kullanıyor.</span></div>
+      <div><i class="n3"></i><b class="green">Fayda sağladı</b><span>Aynı iş daha kısa sürede ve daha az hatayla bitiyor.</span></div>
+    </div>
+    <div style="border-top:1.5px solid var(--line);padding-top:24px;margin-top:auto;position:relative;top:-35px">
+      <span class="lab">Nasıl anlarız?</span>
+      <div class="how4">
+        <div><svg class="ic"><use href="#i-activity"/></svg><span>Kullanım metrikleri</span></div>
+        <div><svg class="ic"><use href="#i-msg"/></svg><span>Kullanıcı geri bildirimi</span></div>
+        <div><svg class="ic"><use href="#i-help"/></svg><span>Destek talepleri</span></div>
+        <div><svg class="ic"><use href="#i-trend"/></svg><span>İş sonucu: işlem süresi düştü mü?</span></div>
+      </div>
+    </div>
+  </div>
+  <div class="foot up"><span class="tb"><svg class="ic"><use href="#i-bulb"/></svg></span><p>Ölçmezseniz, yaptığınız işin kullanıcıya bir değer katıp katmadığını bilemezsiniz.</p></div>
+  <aside class="notes"></aside>
+</section>
+
+<!-- 24 SÜRÜM NOTLARI -->
+<section class="slide soft" style="--bg:url(images/bg/bg-7.jpg)" data-section="kapida" data-title="Sürüm notları">
+  <header class="hd"><span class="kicker">Kod dışı çıktılar</span><h2>Sürüm notları: kötüsü ve iyisi</h2></header>
+  <div class="split">
+    <div class="stack" style="flex:1.1;gap:32px">
+      <div><span class="lab red" style="margin-bottom:8px">Eski usul</span><p class="bad-rn">"Bug fixes and performance improvements."</p><p class="muted" style="margin-top:6px">Kim etkileniyor? Ne yapmalıyım? Hiçbir fikrim yok.</p></div>
+      <div style="border-top:1.5px solid var(--line);padding-top:24px"><span class="lab green" style="margin-bottom:8px">İşe yarayan</span>
+        <p class="rn-v">v2.4.0 · 8 Aralık 2026</p>
+        <dl class="rn">
+          <dt class="t-new">Yeni</dt><dd>Gönderiler toplu olarak etiketlenebilir (Excel'den 500 satıra kadar).</dd>
+          <dt class="t-fix">Düzeltildi</dt><dd>Saat dilimi farkı yüzünden yanlış görünen varış saatleri.</dd>
+          <dt class="t-warn">Dikkat</dt><dd>"CSV dışa aktar" düğmesi 1 Mart'ta kalkıyor; yerine Raporlar menüsü.</dd>
+          <dt class="t-doc">Kılavuz</dt><dd>"Toplu etiketleme" bölümü güncellendi.</dd>
+        </dl>
+      </div>
+    </div>
+    <figure class="meme" style="flex:1" data-meme="release-notes-two-types" data-ext="jpg" data-title="İki tür sürüm notu" data-caption="1) “Bug fixes and performance improvements.” 2) Bir geliştiricinin yazdığı, kendi kendine dalga geçen üç paragraflık roman." data-src="programmerhumor.io/debugging-memes/therearetwotypesofappreleasenotes"></figure>
+  </div>
+  <aside class="notes"></aside>
+</section>
+
+<!-- 25 CANLI SONRASI -->
+<section class="slide soft" style="--bg:url(images/bg/bg-10.jpg)" data-section="kapida" data-title="Canlı sonrası">
+  <header class="hd"><span class="kicker">Bölüm 5 · Canlı sonrası</span><h2>Canlıya çıkınca iş bitmez, <span class="accent">ürünün hayatı</span> başlar</h2></header>
+  <div class="split">
+    <figure class="meme meme-left" style="flex:.9;margin-left:-8px" data-meme="this-is-fine" data-ext="png" data-title="This is fine" data-caption="Dashboard yeşil. Kullanıcılar Twitter'da. “Her şey yolunda.”" data-src="knowyourmeme.com/memes/this-is-fine · KC Green"></figure>
+    <div class="stack big-r" style="flex:1.75;justify-content:center;gap:26px">
+      <div class="flow" style="position:relative;top:-22px">
+        <div><svg class="ic"><use href="#i-activity"/></svg><b>İzleme</b></div>
+        <div><svg class="ic"><use href="#i-bell"/></svg><b>Olay yönetimi</b></div>
+        <div><svg class="ic"><use href="#i-search"/></svg><b>Postmortem</b></div>
+        <div><svg class="ic"><use href="#i-refresh"/></svg><b>İyileştirme</b></div>
+        <div><svg class="ic"><use href="#i-archive"/></svg><b>Emeklilik</b></div>
+      </div>
+      <div style="border-top:1.5px solid var(--line);padding-top:22px"><span class="lab" style="margin-bottom:8px">GitLab · 31 Ocak 2017</span><p>Gece geç saatte yorgun bir mühendis, yanlış sunucuda veritabanı klasörünü sildi. Kurulu yedekleme yöntemlerinin hiçbiri düzgün çalışmıyordu; 6 saatlik veri kayboldu. GitLab kurtarmayı YouTube'dan canlı yayınladı.</p></div>
+      <div class="take"><span class="tb"><svg class="ic"><use href="#i-bulb"/></svg></span><p>Geri yüklemeyi hiç denemediğiniz yedeğe güvenemezsiniz. Postmortem'de sorulan soru şu: Bu hata nasıl mümkün oldu?</p></div>
+      <p class="toolbox" style="position:relative;top:15px"><span class="tbi"><svg class="ic"><use href="#i-toolbox"/></svg></span><span><b>Ücretsiz araçlar:</b> <strong>Sentry</strong> (hata takibi) · <strong>UptimeRobot</strong> (site ayakta mı?) · <strong>Grafana</strong> (panel ve alarm)</span></p>
+    </div>
+  </div>
+  <aside class="notes"><dl class="gl"><div><dt>İzleme (monitoring)<em>Kavram</em></dt><dd>Sistemin sağlığının sürekli ölçülmesi: hata oranı, yanıt süresi, kaynak kullanımı. Bir eşik aşılınca alarm üretir.</dd></div><div><dt>Olay yönetimi (incident management)<em>Süreç</em></dt><dd>Canlıdaki bir kesinti ya da ciddi sorunda kimin ne yapacağını, nasıl haberleşileceğini tanımlayan süreç.</dd></div><div><dt>Postmortem<em>Süreç</em></dt><dd>Bir olaydan sonra yazılan analiz: ne oldu, neden oldu, bir daha olmaması için ne değişecek. Suçlu aramadan (blameless) yazılır.</dd></div><div><dt>Emeklilik (decommissioning)<em>Süreç</em></dt><dd>Artık kullanılmayan bir sistemin ya da özelliğin planlı şekilde kapatılması.</dd></div><div><dt>GitLab<em>Firma · Platform</em></dt><dd>Kod barındırma ve DevOps platformu. GitHub'ın rakibi; açık çekirdek modeliyle kendi sunucunuza da kurulabilir.</dd></div><div><dt>PostgreSQL<em>Veritabanı</em></dt><dd>Açık kaynak ilişkisel veritabanı. GitLab'ın 2017'de kaybettiği veritabanı buydu.</dd></div><div><dt>Sentry<em>Sentry · Hata takibi</em></dt><dd>Uygulamada bir hata (exception) oluştuğunda satırını, kullanıcısını ve sürümünü toplayıp bildiren platform. Açık kaynak; bulut sürümünün ücretsiz planı var.</dd></div><div><dt>UptimeRobot<em>Uptime izleme</em></dt><dd>Sitenizi birkaç dakikada bir dışarıdan çağırıp ayakta olup olmadığını kontrol eden servis. Cevap gelmezse e-posta ya da mesajla haber verir; ücretsiz planı var.</dd></div><div><dt>Grafana<em>Grafana Labs · Gözlemlenebilirlik</em></dt><dd>Açık kaynak panel ve alarm aracı. Prometheus, Loki ve veritabanları gibi kaynaklardan gelen verileri grafiğe döker.</dd></div><div><dt>“This is fine”<em>Meme</em></dt><dd>KC Green'in 2013 tarihli Gunshow çizgi romanından: yanan odada kahvesini içip “her şey yolunda” diyen köpek.</dd></div></dl></aside>
+</section>
+
+<!-- 26 AI HER HALKADA -->
+<section class="slide soft" style="--bg:url(images/bg/bg-8.jpg)" data-section="teslim" data-title="AI her halkada">
+  <header class="hd"><span class="kicker">Bölüm 6 · AI</span><h2>AI artık teslimatın <span class="accent">her adımında</span></h2></header>
+  <div class="body mid" style="gap:71px;padding-bottom:60px">
+    <div class="flow">
+      <div><svg class="ic"><use href="#i-file"/></svg><b>Gereksinim</b><span>şartname taslağı, kabul kriteri</span></div>
+      <div><svg class="ic"><use href="#i-code"/></svg><b>Kod</b><span>asistan, ajan</span></div>
+      <div><svg class="ic"><use href="#i-pr"/></svg><b>İnceleme</b><span>AI ile kod inceleme</span></div>
+      <div><svg class="ic"><use href="#i-flask"/></svg><b>Test</b><span>test yazımı, fuzzing</span></div>
+      <div><svg class="ic"><use href="#i-shield"/></svg><b>Güvenlik</b><span>tarama, düzeltme PR'ı</span></div>
+      <div><svg class="ic"><use href="#i-book"/></svg><b>Doküman</b><span>sürüm notları, kılavuz</span></div>
+      <div><svg class="ic"><use href="#i-bell"/></svg><b>Operasyon</b><span>olay analizi</span></div>
+    </div>
+    <div class="kpi" style="border-top:1.5px solid var(--line);padding-top:28px">
+      <div><b class="accent">%96</b><span>Çalışan geliştiricilerin %96'sı işinde AI kullanıyor.</span><small>JetBrains, Kasım 2026 · 28.945 geliştirici</small></div>
+      <div><b class="red">%6,6</b><span>Önemli kararlarda AI çıktısına güvenenlerin oranı. %48'i ancak kendisi doğrulayabildiğinde güveniyor.</span><small>Stack Overflow, Ekim 2026 · 30 bin+ yanıt</small></div>
+      <div><b style="color:var(--blue)">%40+</b><span>Eylül 2026'da GitHub'daki PR'ların %40'ından fazlasının ilk taslağını bir AI ajanı yazdı. Mart'ta %17'ydi.</span><small>GitHub Octoverse, Ekim 2026</small></div>
+    </div>
+  </div>
+  <aside class="notes"><dl class="gl"><div><dt>AI kodlama asistanı · ajanı<em>Kavram</em></dt><dd>Asistan yazarken satır ya da fonksiyon önerir (ör. GitHub Copilot). Ajan bir görevi alıp birden çok dosyada değişiklik yapar, test çalıştırır ve PR açar (ör. Claude Code, Copilot coding agent).</dd></div><div><dt>Kabul kriteri (acceptance criteria)<em>Kavram</em></dt><dd>Bir işin tamamlanmış sayılması için karşılaması gereken, test edilebilir koşullar.</dd></div><div><dt>Fuzzing<em>Test tekniği</em></dt><dd>Programa çok sayıda rastgele, bozuk ya da beklenmedik girdi verip çöküp çökmediğine bakan otomatik test tekniği.</dd></div><div><dt>JetBrains<em>Firma</em></dt><dd>Prag merkezli geliştirici araçları şirketi: IntelliJ IDEA, PyCharm, Kotlin dili. Her yıl State of Developer Ecosystem anketini yayımlar.</dd></div><div><dt>Stack Overflow<em>Firma · Platform</em></dt><dd>Programcıların soru-cevap sitesi. Her yıl Developer Survey anketini yayımlar; 2021'den beri Prosus'a ait.</dd></div><div><dt>Octoverse<em>Rapor</em></dt><dd>GitHub'ın platform verisine dayanan yıllık raporu: dil kullanımı, katkı sayıları, AI kullanımı.</dd></div></dl></aside>
+</section>
+
+<!-- 27 ANTHROPIC -->
+<section class="slide soft" style="--bg:url(images/bg/bg-8.jpg)" data-section="teslim" data-title="Anthropic: git yetmedi">
+  <header class="hd"><span class="kicker">AI çağında teslimat · Anthropic, Ekim 2026</span><h2>Anthropic'te kod o kadar hızlandı ki <span class="accent">git yetmedi</span></h2></header>
+  <div class="cols" style="padding-bottom:24px">
+    <div style="gap:22px;justify-content:center">
+      <span class="lab" style="margin-bottom:0">Günde birleştirilen (merge edilen) değişiklik</span>
+      <div class="hbar"><span>Mayıs 2026</span><div class="track"><i style="width:8.3%"></i></div><b>~2.500</b></div>
+      <div class="hbar"><span>Eylül 2026</span><div class="track"><i style="width:100%"></i></div><b>30.000+</b></div>
+      <p class="mult"><b>12 kat</b> 4 ayda</p>
+    </div>
+    <div style="justify-content:center">
+      <ul class="ilist">
+        <li><span class="ib"><svg class="ic"><use href="#i-branch"/></svg></span><p><b>Ne yaptılar?</b><span>7 kişilik bir ekip, 5 ayda şirketin kod deposunu git'ten kendi yazdıkları Scion sistemine taşıdı. PR'ların yerine yeni bir inceleme aracı geldi.</span></p></li>
+        <li><span class="ib"><svg class="ic"><use href="#i-eye"/></svg></span><p><b>Her satırı okumadan kalite</b><span>İnsanlar değişikliğin amacını inceliyor. Satırları ikinci bir AI incelemesi, simülasyon testleri, fuzzing ve merge sonrası testler yakalıyor.</span></p></li>
+        <li><span class="ib"><svg class="ic"><use href="#i-msg"/></svg></span><p><b>Ekibin kendi gözlemi</b><span>"Bu sistemi kuran mühendislerin hepsi artık Claude'u kod yazmada kendilerinden iyi buluyor. Ama çoğu zaman işleri Claude'a 'hayır' demekti."</span></p></li>
+      </ul>
+    </div>
+  </div>
+  <aside class="notes"><dl class="gl"><div><dt>Anthropic<em>Firma</em></dt><dd>2021'de kurulan ABD'li yapay zekâ şirketi. Claude modellerini ve Claude Code kodlama ajanını geliştirir.</dd></div><div><dt>Claude<em>Anthropic · AI modeli</em></dt><dd>Anthropic'in büyük dil modeli ailesi. Sohbet, kod yazma ve ajan olarak görev yürütme için kullanılır.</dd></div><div><dt>git<em>Sürüm kontrol</em></dt><dd>Linus Torvalds'ın 2005'te Linux çekirdeği için yazdığı açık kaynak, dağıtık sürüm kontrol sistemi. Bugün en yaygın olanı.</dd></div><div><dt>Merge<em>Git terimi</em></dt><dd>Bir daldaki değişiklikleri başka bir dala, genelde ana dala birleştirmek.</dd></div><div><dt>Scion<em>Anthropic · İç sistem</em></dt><dd>Anthropic'in git yerine geliştirdiği kendi kaynak kontrol sistemi. Şirket içi kullanım için; genel kullanıma açık bir ürün olarak sunulmuyor.</dd></div><div><dt>Simülasyon testi<em>Test türü</em></dt><dd>Sistemi gerçek dünyayı taklit eden bir ortamda, çok sayıda senaryoyla çalıştırıp davranışını kontrol eden test.</dd></div></dl></aside>
+</section>
+
+<!-- 28 SENİN PROJEN -->
+<section class="slide soft" style="--bg:url(images/bg/bg-7.jpg)" data-section="teslim" data-title="Senin projen">
+  <header class="hd"><span class="kicker">Bölüm 7 · Senin projen</span><h2>Aynı zincir, <span class="accent">ödev boyutunda</span> ve ücretsiz</h2></header>
+  <div class="body top8">
+    <div class="igrid c4 g8">
+      <div><span class="ii"><svg class="ic"><use href="#i-branch"/></svg></span><b>Repo ve PR</b><span>Branch koruması, PR şablonu; arkadaşına review yaptır.</span></div>
+      <div><span class="ii"><svg class="ic"><use href="#i-refresh"/></svg></span><b>CI</b><span>GitHub Actions: her push'ta test ve lint.</span></div>
+      <div><span class="ii"><svg class="ic"><use href="#i-shield"/></svg></span><b>Güvenlik</b><span>Dependabot, push protection, CodeQL: tek tıkla açılır.</span></div>
+      <div><span class="ii"><svg class="ic"><use href="#i-link"/></svg></span><b>Önizleme</b><span>Vercel, Netlify ya da GitHub Pages: her PR'a bir link.</span></div>
+      <div><span class="ii"><svg class="ic"><use href="#i-file"/></svg></span><b>README</b><span>Ne, neden, nasıl kurulur, ekran görüntüsü.</span></div>
+      <div><span class="ii"><svg class="ic"><use href="#i-tag"/></svg></span><b>Sürüm</b><span>GitHub Releases, SemVer, CHANGELOG.</span></div>
+      <div><span class="ii"><svg class="ic"><use href="#i-activity"/></svg></span><b>İzleme</b><span>Sentry (hata), UptimeRobot (ayakta mı?), k6 (yük).</span></div>
+      <div><span class="ii"><svg class="ic"><use href="#i-eye"/></svg></span><b>AI = ikinci göz</b><span>PR incelet, test yazdır. Önerdiği paket gerçekten var mı, kurmadan bak.</span></div>
+    </div>
+  </div>
+  <aside class="notes"><dl class="gl"><div><dt>Branch koruması<em>GitHub · Ayar</em></dt><dd>Ana dala doğrudan push'u engelleyen kural. Değişiklik ancak PR, onay ve geçen testlerle girebilir.</dd></div><div><dt>PR şablonu<em>GitHub · Ayar</em></dt><dd>Her PR açılışında otomatik gelen kontrol listesi: ne değişti, nasıl test edildi, ekran görüntüsü.</dd></div><div><dt>CodeQL<em>GitHub · SAST</em></dt><dd>GitHub'ın statik analiz motoru. Kodu bir veritabanı gibi sorgulayıp zafiyet kalıplarını arar; public repolarda ücretsiz, Code scanning ayarından tek tıkla açılır.</dd></div><div><dt>Push protection<em>GitHub · Secret taraması</em></dt><dd>GitHub secret scanning özelliği. Push sırasında secret fark ederse push'u durdurur.</dd></div><div><dt>Vercel<em>Vercel · Barındırma</em></dt><dd>Next.js'i geliştiren şirketin frontend barındırma platformu. Her PR için otomatik önizleme linki üretir; ücretsiz kişisel planı var.</dd></div><div><dt>Netlify<em>Netlify · Barındırma</em></dt><dd>Statik site ve frontend barındırma platformu. Her PR için önizleme (deploy preview) üretir; ücretsiz planı var.</dd></div><div><dt>GitHub Pages<em>GitHub · Barındırma</em></dt><dd>GitHub'ın bir repodan doğrudan statik site yayınlama servisi. Ücretsiz.</dd></div><div><dt>GitHub Releases<em>GitHub · Sürüm</em></dt><dd>Bir git etiketine bağlı sürüm sayfası: sürüm notları ve indirilebilir dosyalar.</dd></div><div><dt>CHANGELOG<em>Dosya</em></dt><dd>Projedeki değişikliklerin sürüm sürüm listelendiği dosya. “Keep a Changelog” yaygın bir biçim önerisidir.</dd></div><div><dt>Slopsquatting<em>Saldırı türü</em></dt><dd>AI modellerinin uydurduğu, var olmayan paket adlarıyla saldırganların zararlı paket yayınlaması.</dd></div><div><dt>GitHub Student Developer Pack<em>GitHub · Program</em></dt><dd>Öğrenci olduğunu doğrulayanlara ücretsiz verilen paket: GitHub Copilot, GitHub Pro, bulut kredileri ve birçok geliştirici aracı.</dd></div></dl></aside>
+</section>
+
+<!-- 29 KAPANIŞ: ÖZET -->
+<section class="slide soft" style="--bg:url(images/bg/bg-11.jpg)" data-section="teslim" data-title="Akılda kalsın">
+  <header class="hd"><span class="kicker">Akılda kalsın</span><h2>Kod çalışınca iş bitmiyor; <span class="accent">sürprizsiz teslim edince</span> başlıyor.</h2></header>
+  <div class="body mid" style="padding-bottom:40px">
+    <div class="igrid c4" style="position:relative;top:-25px">
+      <div><span class="ii"><svg class="ic"><use href="#i-left"/></svg></span><b>Kontrolleri sola kaydır</b><span>Hatayı üretildiği yerde, en ucuz hâlinde yakala.</span><em class="ref">Cloudflare: test edilmeyen ayar</em></div>
+      <div><span class="ii"><svg class="ic"><use href="#i-undo"/></svg></span><b>Küçük ve geri alınabilir</b><span>Değişiklikleri küçük tutun, kademeli açın, geri dönüşü önceden deneyin.</span><em class="ref">CrowdStrike: herkese aynı anda</em></div>
+      <div><span class="ii"><svg class="ic"><use href="#i-box"/></svg></span><b>Koddan fazlası</b><span>Doküman, sürüm notları, kılavuz ve ölçülen değer.</span><em class="ref">Hyrum Yasası, sürüm notları</em></div>
+      <div><span class="ii"><svg class="ic"><use href="#i-eye"/></svg></span><b>AI hızlandırır</b><span>AI'a test yazdırın, PR incelettirin; kontroller çoğalsın.</span><em class="ref">Anthropic: 12 kat merge, daha çok test</em></div>
+    </div>
+  </div>
+  <aside class="notes"><dl class="gl"><div><dt>Cloudflare<em>Slayt 13</em></dt><dd>Doğrulanmadan dağıtılan ayar dosyası yüzünden yaşanan küresel kesinti.</dd></div><div><dt>CrowdStrike<em>Slayt 12</em></dt><dd>Kademeli yayın yapılmadan herkese aynı anda gönderilen güncelleme.</dd></div><div><dt>Hyrum Yasası<em>Slayt 20</em></dt><dd>Belgelenmemiş davranışlara da bağımlılık oluşur; sürüm notları ve SemVer bu yüzden önemli.</dd></div><div><dt>Anthropic<em>Slayt 26</em></dt><dd>Merge sayısı 12 katına çıkınca kalite, daha çok otomatik kontrolle korundu.</dd></div></dl></aside>
+</section>
+
+<!-- 30 TEŞEKKÜRLER -->
+<section class="slide cover dark thanks" style="--bg:url(images/bg/bg-4.jpg)" data-section="teslim" data-cover data-title="Teşekkürler">
+  <div class="th-text"><h1 class="cover-t">Teşekkürler!</h1><p class="cover-s" style="align-self:center">Sorular?</p></div>
+  <figure class="meme th-meme" data-meme="arnold" data-ext="gif" data-title="Arnold" data-caption="Kapanış görseli." data-src="memes/arnold.gif"></figure>
+  <aside class="notes"></aside>
+</section>
+
+<!-- ===================== /SLAYTLAR ===================== -->
+  <div class="prog" id="prog"><div class="rail"></div><div class="fill" id="pfill"></div><span class="chip" id="pchip"></span></div>
+</div>
+</div>
+
+<div class="notes-panel" id="notesPanel" aria-label="Anlatıcı notları"><div class="np-head"><span class="np-grip"></span><h4>Terimler</h4><span class="np-t" id="notesTitle"></span><span class="np-n" id="notesCount"></span><button class="np-x" id="notesClose" title="Kapat (N)" aria-label="Kapat">×</button></div><div class="np-body" id="notesBody"></div></div>
+<div class="pp" id="pp">
+  <div class="row1"><span class="timer" id="timer">00:00</span><span><button id="tReset">Süre sıfırla</button></span></div>
+  <div class="meta" id="ppMeta"></div>
+  <div class="nxt" id="ppNext"></div>
+  <div class="pn" id="ppNotes"></div>
+</div>
+
+<script>
+(function(){
+  const deck=document.getElementById('deck');
+  const slides=[...deck.querySelectorAll('.slide')];
+  const params=new URLSearchParams(location.search);
+  const isPresenter=params.has('presenter');
+  if(isPresenter) document.body.classList.add('presenter','show-notes-pp');
+  if(params.has('notes')) document.body.classList.add('print-notes');
+  let cur=0, step=0;
+  const stepsOf=s=>{const g=[];s.querySelectorAll('.step').forEach(e=>{if(e.classList.contains('with-prev')&&g.length)g[g.length-1].push(e);else g.push([e]);});return g;};
+
+  /* scale */
+  function fit(){
+    const vp=document.getElementById('viewport');
+    const s=Math.min(vp.clientWidth/1280, vp.clientHeight/720);
+    deck.style.setProperty('--s', s);
+  }
+  addEventListener('resize',fit);
+
+  /* channel (presenter sync) */
+  let ch=null;
+  try{ ch=new BroadcastChannel('shipping-it'); ch.onmessage=e=>{ const d=e.data||{}; if(d.hello){ if(!isPresenter) ch.postMessage({i:cur,step:step}); return; } if(typeof d.i==='number') render(d.i,d.step,false); }; }catch(err){ ch=null; }
+
+  const prog=document.getElementById('prog'), pfill=document.getElementById('pfill'), pchip=document.getElementById('pchip');
+  /* section ticks */
+  slides.forEach((x,k)=>{ if(k>0 && x.dataset.section!==slides[k-1].dataset.section){ const t=document.createElement('span'); t.className='tick'; t.style.left=(k/(slides.length-1)*100)+'%'; prog.insertBefore(t,pchip); } });
+  /* chip drag: tutup sürükleyerek slayt seç */
+  (function(){
+    let dragging=false, moved=false;
+    const idxAt=x=>{ const r=prog.getBoundingClientRect(); const f=Math.max(0,Math.min(1,(x-r.left)/r.width)); return Math.round(f*(slides.length-1)); };
+    pchip.addEventListener('pointerdown',e=>{ e.preventDefault(); e.stopPropagation(); dragging=true; moved=false; pchip.setPointerCapture(e.pointerId); prog.classList.add('drag'); });
+    pchip.addEventListener('pointermove',e=>{ if(!dragging) return; const i=idxAt(e.clientX); if(i!==cur){ moved=true; render(i,0,true); } });
+    const end=e=>{ if(!dragging) return; dragging=false; prog.classList.remove('drag'); try{pchip.releasePointerCapture(e.pointerId);}catch(_){} };
+    pchip.addEventListener('pointerup',end); pchip.addEventListener('pointercancel',end);
+    pchip.addEventListener('click',e=>e.stopPropagation());
+  })();
+  document.getElementById('notesClose').addEventListener('click',()=>document.body.classList.remove('show-notes'));
+  let lastI=-1;
+  function render(i,st,broadcast){
+    i=Math.max(0,Math.min(slides.length-1,i|0));
+    const s=slides[i], ss=stepsOf(s);
+    if(st===-1||st>ss.length) st=ss.length;
+    st=Math.max(0,st|0);
+    cur=i; step=st;
+    slides.forEach((x,k)=>x.classList.toggle('active',k===i));
+    ss.forEach((g,k)=>g.forEach(e=>e.classList.toggle('shown',k<st)));
+    deck.classList.toggle('cover-mode', s.hasAttribute('data-cover'));
+    deck.classList.toggle('on-dark', s.classList.contains('dark'));
+    const frac=(i+(ss.length?st/(ss.length+1):0))/(slides.length-1);
+    const pct=Math.max(0,Math.min(100,frac*100));
+    pfill.style.width=pct+'%';
+    pchip.style.left=Math.max(3,Math.min(97,pct))+'%';
+    pchip.innerHTML=(i+1)+'<i> / '+slides.length+'</i>';
+    if(i!==lastI){ prog.classList.remove('go','bump'); void prog.offsetWidth; prog.classList.add('go','bump'); lastI=i; }
+    const n=s.querySelector('aside.notes');
+    const cnt=n?n.querySelectorAll('dt').length:0;
+    const html=cnt?n.innerHTML:'<p class="np-empty">Bu slaytta tanımlanacak terim yok.</p>';
+    document.getElementById('notesBody').innerHTML=html;
+    document.getElementById('notesTitle').textContent=(i+1)+' · '+(s.dataset.title||'');
+    document.getElementById('notesCount').textContent=cnt?cnt+' terim':'';
+    if(isPresenter){
+      document.getElementById('ppNotes').innerHTML=html;
+      document.getElementById('ppMeta').textContent='Slayt '+(i+1)+' / '+slides.length+' · adım '+st+' / '+ss.length;
+      const nx=slides[i+1];
+      document.getElementById('ppNext').innerHTML= st<ss.length ? '<b>Sıradaki:</b> bu slaytta '+(ss.length-st)+' adım daha' : (nx?'<b>Sıradaki slayt:</b> '+(nx.dataset.title||''):'<b>Son slayt</b>');
+    }
+    const h='#'+(i+1);
+    if(location.hash!==h) history.replaceState(null,'',location.pathname+location.search+h);
+    if(broadcast&&ch){ try{ch.postMessage({i:cur,step:step});}catch(e){} }
+  }
+  function next(){ const n=stepsOf(slides[cur]).length; if(step<n) render(cur,step+1,true); else if(cur<slides.length-1) render(cur+1,0,true); }
+  function prev(){ if(step>0) render(cur,step-1,true); else if(cur>0) render(cur-1,-1,true); }
+  function fromHash(){ const v=parseInt((location.hash||'').replace('#',''),10); return isNaN(v)?0:v-1; }
+
+  addEventListener('hashchange',()=>{ const i=fromHash(); if(i!==cur) render(i,0,true); });
+  addEventListener('keydown',e=>{
+    if(e.metaKey||e.ctrlKey||e.altKey) return;
+    const k=e.key;
+    if(['ArrowRight','PageDown',' ','Enter'].includes(k)){e.preventDefault();next();}
+    else if(['ArrowLeft','PageUp','Backspace'].includes(k)){e.preventDefault();prev();}
+    else if(k==='Home'){render(0,0,true);}
+    else if(k==='End'){render(slides.length-1,0,true);}
+    else if(k==='n'||k==='N'){ if(!isPresenter) document.body.classList.toggle('show-notes'); }
+    else if(k==='p'||k==='P'){ if(location.protocol==='file:'){ document.body.classList.add('show-notes'); return; } window.open(location.pathname+'?presenter#'+(cur+1),'shipping-it-presenter','width=1200,height=720'); }
+    else if(k==='f'||k==='F'){ if(!document.fullscreenElement) document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen(); else document.exitFullscreen&&document.exitFullscreen(); }
+  });
+  document.getElementById('viewport').addEventListener('click',e=>{
+    if(e.target.closest('a,button')) return;
+    const r=deck.getBoundingClientRect();
+    if(e.clientX < r.left + r.width*0.25) prev(); else next();
+  });
+
+  /* memes: try memes/<name>.{png,jpg,webp,gif}; else styled card */
+  const EXTS=['png','jpg','jpeg','webp','gif'];
+  deck.querySelectorAll('figure.meme').forEach(f=>{
+    const name=f.dataset.meme;
+    const exts=f.dataset.ext?[f.dataset.ext]:EXTS;
+    const card=document.createElement('div'); card.className='mcard';
+    const esc=s=>(s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+    card.innerHTML='<div class="mt" lang="en">🖼️ Meme · memes/'+esc(name)+'.(png|jpg|webp|gif)</div><div class="mh">'+esc(f.dataset.title)+'</div><div class="mc">'+esc(f.dataset.caption)+'</div>'+(f.dataset.src?'<div class="ms">Kaynak: '+esc(f.dataset.src)+'</div>':'');
+    f.appendChild(card);
+    const img=document.createElement('img'); img.alt=f.dataset.title||name; img.decoding='async';
+    let k=0;
+    img.onload=()=>f.classList.add('has-img');
+    img.onerror=()=>{ k++; if(k<exts.length) img.src='memes/'+name+'.'+exts[k]; else img.remove(); };
+    img.src='memes/'+name+'.'+exts[0];
+    f.insertBefore(img,card);
+  });
+
+  /* presenter timer */
+  if(isPresenter){
+    let t0=Date.now();
+    const tm=document.getElementById('timer');
+    setInterval(()=>{const s=Math.floor((Date.now()-t0)/1000);tm.textContent=String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');},500);
+    document.getElementById('tReset').onclick=()=>{t0=Date.now();};
+  }
+
+  fit();
+  render(fromHash(),params.has('all')?-1:0,false);
+  if(isPresenter&&ch){ try{ch.postMessage({hello:1});}catch(e){} }
+})();
+</script>
+</body>
+</html>
