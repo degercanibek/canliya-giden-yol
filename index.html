@@ -499,7 +499,7 @@ body.presenter .pp{display:flex;position:fixed;top:0;right:0;bottom:0;width:40%;
       <li><span class="n">01</span><b>Teslimat ne demek?</b><span>Ödevden binlerce kullanıcılı ürüne</span></li>
       <li><span class="n">02</span><b>Sola kaydır</b><span>Kalite kontrollerini işin başına almak</span></li>
       <li><span class="n">03</span><b>Teslimat modelleri</b><span>Hız mı, prosedür mü?</span></li>
-      <li><span class="n">04</span><b>Kutunun içi</b><span>Koddan başka ne teslim ediyoruz?</span></li>
+      <li><span class="n">04</span><b>Paketin içi</b><span>Koddan başka ne teslim ediyoruz?</span></li>
       <li><span class="n">05</span><b>Canlı sonrası</b><span>Yayına çıktıktan sonra neler oluyor?</span></li>
       <li><span class="n">06</span><b>AI</b><span>Teslimatın her adımında yapay zekâ</span></li>
       <li><span class="n">07</span><b>Senin projen</b><span>Yarın hemen başlayabileceklerin</span></li>
@@ -583,7 +583,7 @@ body.presenter .pp{display:flex;position:fixed;top:0;right:0;bottom:0;width:40%;
   <header class="hd"><span class="kicker">Sizce kaç?</span><h2>Ticari bir yazılımın kodunun <span class="accent">yüzde kaçı</span> aslında açık kaynak?</h2></header>
   <div class="body mid" style="--bw:180px;padding-bottom:24px">
     <div class="box ans step"><span class="big">%70</span><div><p>İncelenen ticari yazılımların <b>%97</b>'sinde açık kaynak kod var; kodun ortalama <b>%70</b>'i açık kaynaktan geliyor. <b>%86</b>'sında bilinen bir zafiyet var.</p><span class="cite">Black Duck OSSRA 2025 · 965 ticari yazılım, çoğu şirket satın almalarındaki denetimlerden</span></div></div>
-    <div class="box ans warn step"><span class="big">581</span><div><p>2026 raporunda bir yazılımda ortalama <b>581 bilinen zafiyet</b> çıktı. Bir yılda iki katından fazla arttı (+%107).</p><span class="cite">Black Duck OSSRA 2026 · 947 ticari yazılım</span></div></div>
+    <div class="box ans warn step"><span class="big">581</span><div><p>2026 raporundaki istatistiklere göre, bir yazılımda ortalama <b>581 bilinen zafiyet</b> bulunuyor. Bu rakam bir önceki seneye göre iki katından fazla arttı (+%107).</p><span class="cite">Black Duck OSSRA 2026 · 947 ticari yazılım</span></div></div>
   </div>
   <aside class="notes"><dl class="gl"><div><dt>Black Duck<em>Firma</em></dt><dd>ABD'li yazılım güvenliği şirketi. 2024'e kadar Synopsys'in Software Integrity Group birimiydi; ayrılınca Black Duck Software adını aldı. Ürünleri: Black Duck SCA (açık kaynak ve lisans taraması), Coverity (SAST), Polaris (bulut tabanlı güvenlik testi platformu), Seeker (IAST).</dd></div><div><dt>OSSRA<em>Rapor</em></dt><dd>Open Source Security and Risk Analysis: Black Duck'ın yıllık raporu. Şirket satın almalarında yapılan kod denetimlerinin anonim verisiyle açık kaynak kullanımını, zafiyetleri ve lisans risklerini ölçer.</dd></div><div><dt>Zafiyet (vulnerability)<em>Kavram</em></dt><dd>Saldırganın kötüye kullanabileceği güvenlik açığı. Bilinenler CVE numarasıyla kaydedilir; ör. Log4Shell = CVE-2021-44228.</dd></div><div><dt>Satın alma denetimi (due diligence)<em>Kavram</em></dt><dd>Bir şirket satın alınmadan önce kodunun, lisanslarının ve risklerinin incelenmesi. OSSRA verisi bu denetimlerden gelir.</dd></div></dl></aside>
 </section>
@@ -624,7 +624,7 @@ body.presenter .pp{display:flex;position:fixed;top:0;right:0;bottom:0;width:40%;
 </section>
 
 <!-- 12 CROWDSTRIKE -->
-<section class="slide soft" style="--bg:url(images/bg/bg-9.jpg)" data-section="hazirlik" data-title="CrowdStrike 2024">
+<section class="slide soft" style="--bg:url(images/bg/bg-9.jpg)" data-section="hazirlik" data-title="CrowdStrike 2024" data-key="crowdstrike" data-skip>
   <header class="hd">
     <span class="kicker">Gerçek hayattan · CrowdStrike · 19 Temmuz 2024</span>
     <img class="logo" src="images/crowdstrike.svg" alt="CrowdStrike">
@@ -647,7 +647,7 @@ body.presenter .pp{display:flex;position:fixed;top:0;right:0;bottom:0;width:40%;
 </section>
 
 <!-- 13 CLOUDFLARE -->
-<section class="slide soft" style="--bg:url(images/bg/bg-10.jpg)" data-section="hazirlik" data-title="Cloudflare 2025">
+<section class="slide soft" style="--bg:url(images/bg/bg-10.jpg)" data-section="hazirlik" data-title="Cloudflare 2025" data-key="cloudflare">
   <header class="hd">
     <span class="kicker">Gerçek hayattan · Cloudflare · 18 Kasım 2025</span>
     <h2>Cloudflare çökünce Ekşi, X, ChatGPT ve Sahibinden aynı anda açılmadı</h2>
@@ -806,7 +806,7 @@ body.presenter .pp{display:flex;position:fixed;top:0;right:0;bottom:0;width:40%;
 </section>
 
 <!-- 21 KÜTÜPHANE -->
-<section class="slide soft" style="--bg:url(images/bg/bg-10.jpg)" data-section="yolda" data-title="Kütüphane yayınlamak">
+<section class="slide soft" style="--bg:url(images/bg/bg-10.jpg)" data-section="yolda" data-title="Kütüphane yayınlamak" data-key="hyrum">
   <header class="hd"><span class="kicker">Kütüphane yayınlamak</span><h2>Kodunuz <span class="accent">başkalarının projelerinin içinde</span> yaşar</h2></header>
   <div class="cols">
     <div><span class="lab">Uygulama yayınlamaktan farkı</span>
@@ -933,7 +933,7 @@ body.presenter .pp{display:flex;position:fixed;top:0;right:0;bottom:0;width:40%;
 </section>
 
 <!-- 27 ANTHROPIC -->
-<section class="slide soft" style="--bg:url(images/bg/bg-8.jpg)" data-section="teslim" data-title="Anthropic: git yetmedi">
+<section class="slide soft" style="--bg:url(images/bg/bg-8.jpg)" data-section="teslim" data-title="Anthropic: git yetmedi" data-key="anthropic">
   <header class="hd"><span class="kicker">AI çağında teslimat · Anthropic, Ekim 2026</span><h2>Anthropic'te kod o kadar hızlandı ki <span class="accent">git yetmedi</span></h2></header>
   <div class="cols" style="padding-bottom:24px">
     <div style="gap:22px;justify-content:center">
@@ -976,13 +976,13 @@ body.presenter .pp{display:flex;position:fixed;top:0;right:0;bottom:0;width:40%;
   <header class="hd"><span class="kicker">Akılda kalsın</span><h2>Kod çalışınca iş bitmiyor; <span class="accent">sürprizsiz teslim edince</span> başlıyor.</h2></header>
   <div class="body mid" style="padding-bottom:40px">
     <div class="igrid c4" style="position:relative;top:-25px">
-      <div><span class="ii"><svg class="ic"><use href="#i-left"/></svg></span><b>Kontrolleri sola kaydır</b><span>Hatayı üretildiği yerde, en ucuz hâlinde yakala.</span><em class="ref">Cloudflare: test edilmeyen ayar</em></div>
-      <div><span class="ii"><svg class="ic"><use href="#i-undo"/></svg></span><b>Küçük ve geri alınabilir</b><span>Değişiklikleri küçük tutun, kademeli açın, geri dönüşü önceden deneyin.</span><em class="ref">CrowdStrike: herkese aynı anda</em></div>
-      <div><span class="ii"><svg class="ic"><use href="#i-box"/></svg></span><b>Koddan fazlası</b><span>Doküman, sürüm notları, kılavuz ve ölçülen değer.</span><em class="ref">Hyrum Yasası, sürüm notları</em></div>
-      <div><span class="ii"><svg class="ic"><use href="#i-eye"/></svg></span><b>AI hızlandırır</b><span>AI'a test yazdırın, PR incelettirin; kontroller çoğalsın.</span><em class="ref">Anthropic: 12 kat merge, daha çok test</em></div>
+      <div><span class="ii"><svg class="ic"><use href="#i-left"/></svg></span><b>Kontrolleri sola kaydır</b><span>Hatayı üretildiği yerde, en ucuz hâlinde yakala.</span><em class="ref" data-ref="cloudflare">Cloudflare: test edilmeyen ayar</em></div>
+      <div><span class="ii"><svg class="ic"><use href="#i-undo"/></svg></span><b>Küçük ve geri alınabilir</b><span>Değişiklikleri küçük tutun, kademeli açın, geri dönüşü önceden deneyin.</span><em class="ref" data-ref="crowdstrike">CrowdStrike: herkese aynı anda</em></div>
+      <div><span class="ii"><svg class="ic"><use href="#i-box"/></svg></span><b>Koddan fazlası</b><span>Doküman, sürüm notları, kılavuz ve ölçülen değer.</span><em class="ref" data-ref="hyrum">Hyrum Yasası, sürüm notları</em></div>
+      <div><span class="ii"><svg class="ic"><use href="#i-eye"/></svg></span><b>AI hızlandırır</b><span>AI'a test yazdırın, PR incelettirin; kontroller çoğalsın.</span><em class="ref" data-ref="anthropic">Anthropic: 12 kat merge, daha çok test</em></div>
     </div>
   </div>
-  <aside class="notes"><dl class="gl"><div><dt>Cloudflare<em>Slayt 13</em></dt><dd>Doğrulanmadan dağıtılan ayar dosyası yüzünden yaşanan küresel kesinti.</dd></div><div><dt>CrowdStrike<em>Slayt 12</em></dt><dd>Kademeli yayın yapılmadan herkese aynı anda gönderilen güncelleme.</dd></div><div><dt>Hyrum Yasası<em>Slayt 20</em></dt><dd>Belgelenmemiş davranışlara da bağımlılık oluşur; sürüm notları ve SemVer bu yüzden önemli.</dd></div><div><dt>Anthropic<em>Slayt 26</em></dt><dd>Merge sayısı 12 katına çıkınca kalite, daha çok otomatik kontrolle korundu.</dd></div></dl></aside>
+  <aside class="notes"><dl class="gl"><div data-ref="cloudflare"><dt>Cloudflare<em></em></dt><dd>Doğrulanmadan dağıtılan ayar dosyası yüzünden yaşanan küresel kesinti.</dd></div><div data-ref="crowdstrike"><dt>CrowdStrike<em></em></dt><dd>Kademeli yayın yapılmadan herkese aynı anda gönderilen güncelleme.</dd></div><div data-ref="hyrum"><dt>Hyrum Yasası<em></em></dt><dd>Belgelenmemiş davranışlara da bağımlılık oluşur; sürüm notları ve SemVer bu yüzden önemli.</dd></div><div data-ref="anthropic"><dt>Anthropic<em></em></dt><dd>Merge sayısı 12 katına çıkınca kalite, daha çok otomatik kontrolle korundu.</dd></div></dl></aside>
 </section>
 
 <!-- 30 TEŞEKKÜRLER -->
@@ -1009,6 +1009,12 @@ body.presenter .pp{display:flex;position:fixed;top:0;right:0;bottom:0;width:40%;
 (function(){
   const deck=document.getElementById('deck');
   const slides=[...deck.querySelectorAll('.slide:not([data-skip])')];
+  /* data-ref: hedef slayt (data-key) akıştaysa numarasını yaz, gizliyse atfı kaldır */
+  deck.querySelectorAll('[data-ref]').forEach(el=>{
+    const k=slides.findIndex(x=>x.dataset.key===el.dataset.ref);
+    if(k<0){ el.remove(); return; }
+    const n=el.querySelector('dt em'); if(n) n.textContent='Slayt '+(k+1);
+  });
   const params=new URLSearchParams(location.search);
   const isPresenter=params.has('presenter');
   if(isPresenter) document.body.classList.add('presenter','show-notes-pp');
