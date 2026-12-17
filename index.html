@@ -28,6 +28,7 @@ a{color:var(--blue)}
 .slide{position:absolute;inset:0;padding:64px 72px 70px;display:none;flex-direction:column;gap:18px;overflow:hidden}
 .slide.active{display:flex}
 .slide > aside.notes{display:none}
+.slide[data-skip]{display:none !important} /* akış dışı: silinmedi, gösterilmez */
 /* progress */
 .prog{position:absolute;left:0;right:0;bottom:0;height:34px;z-index:6;pointer-events:none}
 .prog .rail{position:absolute;left:0;right:0;bottom:0;height:5px;background:var(--rail)}
@@ -564,7 +565,7 @@ body.presenter .pp{display:flex;position:fixed;top:0;right:0;bottom:0;width:40%;
 </section>
 
 <!-- 8 MİT 100X -->
-<section class="slide dark" style="--bg:url(images/bg/bg-5.jpg)" data-section="hazirlik" data-title="Mit: 100 kat pahalı">
+<section class="slide dark" style="--bg:url(images/bg/bg-5.jpg)" data-section="hazirlik" data-title="Mit: 100 kat pahalı" data-skip>
   <header class="hd"><span class="kicker">Bunlara inanmayın</span></header>
   <div class="myth">
     <div class="myth-q">
@@ -1007,7 +1008,7 @@ body.presenter .pp{display:flex;position:fixed;top:0;right:0;bottom:0;width:40%;
 <script>
 (function(){
   const deck=document.getElementById('deck');
-  const slides=[...deck.querySelectorAll('.slide')];
+  const slides=[...deck.querySelectorAll('.slide:not([data-skip])')];
   const params=new URLSearchParams(location.search);
   const isPresenter=params.has('presenter');
   if(isPresenter) document.body.classList.add('presenter','show-notes-pp');
